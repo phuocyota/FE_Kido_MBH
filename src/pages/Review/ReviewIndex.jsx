@@ -6,7 +6,6 @@ const PAGES = [
   { to: "/review/kitchen", label: "Màn hình bếp / thu ngân", note: "Dữ liệu giả, không cần đăng nhập" },
   { to: "/", label: "Trang chào (quét thẻ / QR)", note: "Trang thật, vốn không cần đăng nhập" },
   { to: "/cashier/login", label: "Đăng nhập thu ngân", note: "Trang thật" },
-  { to: "/register", label: "Đăng ký khuôn mặt", note: "Trang thật" },
 ];
 
 export default function ReviewIndex() {
