@@ -7,6 +7,9 @@ import Login from "./pages/Admin/Login";
 import Welcome from "./pages/Student/Welcome";
 import Kitchen from "./pages/Staff/Kitchen";
 import RegisterFace from "./components/FaceId/RegisterFace";
+import ReviewIndex from "./pages/Review/ReviewIndex";
+import ReviewOrder from "./pages/Review/ReviewOrder";
+import ReviewKitchen from "./pages/Review/ReviewKitchen";
 
 import KitchenRoute from "./routes/KitchenRoute";
 import StudentRoute from "./routes/StudentRoute";
@@ -51,6 +54,11 @@ const App = () => {
             </KitchenRoute>
           }
         />
+
+        {/* REVIEW: xem giao diện bằng dữ liệu giả, không cần đăng nhập */}
+        <Route path={"/review"} element={<ReviewIndex />} />
+        <Route path={"/review/order"} element={<ReviewOrder />} />
+        <Route path={"/review/kitchen"} element={<ReviewKitchen />} />
 
       </Routes>
     </>
