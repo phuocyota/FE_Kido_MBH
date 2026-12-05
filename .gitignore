@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 CLAUDE.md
+
+# pnpm trên server (sinh từ package-lock.json khi deploy)
+pnpm-lock.yaml
+pnpm-workspace.yaml
