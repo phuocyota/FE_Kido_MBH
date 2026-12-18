@@ -7,9 +7,14 @@ import toast from "react-hot-toast";
 import momo from "../../assets/momo.jpg";
 import vnpay from "../../assets/vnpay.png";
 import { addMyCartItem, clearMyCart, completeMyCart } from "../../api/cart";
+import { getAutoDebitOrder, getMyAutoDebitAccount } from "../../api/autoDebit";
 import { createMomoPayment } from "../../api/momo";
 
 const CHECKOUT_KEY = "parentOrderCheckout";
+const POLL_INTERVAL = 3000;
+const WAIT_NOTICE_DELAY = 60000;
+// Giữ khóa khi người dùng rời trang rồi quay lại trong lúc đang tạo đơn.
+let checkoutInFlight = false;
 
 const methods = [
   {
@@ -31,12 +36,12 @@ const methods = [
 
 const pickupTypes = ["Lấy liền", "Ra chơi lấy", "Ra về lấy"];
 
-const readJsonStorage = (storage, key, fallback = null) => {
+const readCheckout = () => {
   try {
-    const raw = storage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
+    const raw = sessionStorage.getItem(CHECKOUT_KEY);
+    return { raw, checkout: raw ? JSON.parse(raw) : null };
   } catch {
-    return fallback;
+    return { raw: null, checkout: null };
   }
 };
 
@@ -49,22 +54,82 @@ const getOrderType = (pickupType) =>
 export default function Payment() {
   const navigate = useNavigate();
   const { refreshHome } = useOutletContext() || {};
-  const [checkout] = useState(() =>
-    readJsonStorage(sessionStorage, CHECKOUT_KEY)
-  );
+  const [{ raw, checkout }] = useState(readCheckout);
   const [method, setMethod] = useState("WALLET");
   const [pickupType, setPickupType] = useState("Lấy liền");
   const [successOrder, setSuccessOrder] = useState(null);
   const [paying, setPaying] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [bankLast4, setBankLast4] = useState(null);
+  const [debitResult, setDebitResult] = useState(null);
+  const [showWaitNotice, setShowWaitNotice] = useState(false);
 
   const clearCartPromise = useRef(null);
+  const pollController = useRef(null);
+  const mounted = useRef(false);
 
   useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!checkout?.items?.length || checkoutInFlight || clearCartPromise.current) return;
     // Kích hoạt xóa giỏ hàng cũ chạy ngầm ngay khi mở màn hình thanh toán
     clearCartPromise.current = clearMyCart().catch((err) => {
       console.error("Pre-clear cart error:", err);
     });
-  }, []);
+  }, [checkout]);
+
+  useEffect(() => {
+    if (!checkout?.items?.length) return;
+    const controller = new AbortController();
+    getMyAutoDebitAccount(controller.signal)
+      .then((account) => {
+        if (!controller.signal.aborted) {
+          setBankLast4(account?.sourceNumberLast4 ?? null);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [checkout]);
+
+  useEffect(() => {
+    if (debitResult?.status !== "PENDING") return;
+
+    const controller = new AbortController();
+    pollController.current = controller;
+    const noticeTimer = setTimeout(() => {
+      if (!controller.signal.aborted) setShowWaitNotice(true);
+    }, WAIT_NOTICE_DELAY);
+    let pollTimer = setTimeout(poll, POLL_INTERVAL);
+
+    async function poll() {
+      if (controller.signal.aborted) return;
+      const result = await getAutoDebitOrder(debitResult.orderId, controller.signal)
+        .catch(() => null);
+      if (controller.signal.aborted) return;
+
+      if (result?.status === "SUCCESS") {
+        setDebitResult(null);
+        setSuccessOrder(debitResult.orderCode);
+        toast.success("Thanh toán thành công");
+      } else if (result?.status === "FAILED") {
+        setDebitResult({ ...debitResult, status: result.status, errorDesc: result.errorDesc });
+      } else {
+        pollTimer = setTimeout(poll, POLL_INTERVAL);
+      }
+    }
+
+    return () => {
+      controller.abort();
+      clearTimeout(pollTimer);
+      clearTimeout(noticeTimer);
+      pollController.current = null;
+    };
+  }, [debitResult]);
 
   const selectedMethod = useMemo(
     () => methods.find((item) => item.id === method) || methods[0],
@@ -77,6 +142,13 @@ export default function Payment() {
     items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const totalQuantity = items.reduce((sum, item) => sum + item.qty, 0);
   const student = checkout?.student;
+  const linkedBankLabel = bankLast4 && `Trích nợ tài khoản ngân hàng •••• ${bankLast4}`;
+
+  const closeDebitResult = () => {
+    pollController.current?.abort();
+    setDebitResult(null);
+    navigate("/");
+  };
 
   const handleConfirmPayment = async () => {
     if (!student || items.length === 0) {
@@ -85,8 +157,13 @@ export default function Payment() {
       return;
     }
 
-    if (paying) return;
+    if (submitted || checkoutInFlight) return;
+    if (sessionStorage.getItem(CHECKOUT_KEY) !== raw) {
+      navigate("/order");
+      return;
+    }
 
+    checkoutInFlight = true;
     try {
       setPaying(true);
       
@@ -115,7 +192,14 @@ export default function Payment() {
         note: pickupType,
       });
 
-      const orderId = result?.order?.orderCode || result?.order?.id;
+      if (sessionStorage.getItem(CHECKOUT_KEY) === raw) {
+        sessionStorage.removeItem(CHECKOUT_KEY);
+      }
+      if (!mounted.current) return;
+      setSubmitted(true);
+
+      const orderId = result?.order?.id;
+      const orderCode = result?.order?.orderCode || orderId || "OK";
 
       if (selectedMethod.id === "MOMO") {
         const res = await createMomoPayment(result.order.id);
@@ -137,13 +221,20 @@ export default function Payment() {
         }
       }
 
-      sessionStorage.removeItem(CHECKOUT_KEY);
+      Promise.resolve().then(() => refreshHome?.()).catch(() => {});
 
-      if (typeof refreshHome === "function") {
-        await refreshHome();
+      const autoDebit = selectedMethod.id === "WALLET" ? result?.order?.autoDebit : null;
+      if (autoDebit && autoDebit.status !== "SUCCESS") {
+        setDebitResult({
+          orderId,
+          orderCode,
+          status: autoDebit.status === "FAILED" ? "FAILED" : "PENDING",
+          errorDesc: autoDebit.errorDesc,
+        });
+        return;
       }
 
-      setSuccessOrder(orderId || "OK");
+      setSuccessOrder(orderCode);
       toast.success(
         selectedMethod.id === "CASH"
           ? "Đã tạo đơn, vui lòng thanh toán tại căn tin"
@@ -153,7 +244,8 @@ export default function Payment() {
       console.error("Complete cart error:", error);
       toast.error(error.message || "Không thanh toán được đơn hàng");
     } finally {
-      setPaying(false);
+      checkoutInFlight = false;
+      if (mounted.current) setPaying(false);
     }
   };
 
@@ -287,7 +379,7 @@ export default function Payment() {
                     />
 
                     <span className="font-medium text-gray-800">
-                      {item.name}
+                      {item.id === "WALLET" && linkedBankLabel ? linkedBankLabel : item.name}
                     </span>
                   </div>
 
@@ -314,15 +406,58 @@ export default function Payment() {
             <button
               type="button"
               onClick={handleConfirmPayment}
-              disabled={paying}
+              disabled={paying || submitted}
               className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-500 py-3 font-semibold text-white transition hover:from-blue-600 hover:to-indigo-600 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {paying ? "Đang xử lý..." : `Thanh toán bằng ${selectedMethod.name.replace("Thanh toán bằng ", "")}`}
+              {paying ? "Đang xử lý..." : method === "WALLET" && linkedBankLabel
+                ? linkedBankLabel
+                : `Thanh toán bằng ${selectedMethod.name.replace("Thanh toán bằng ", "")}`}
               <ChevronRight size={20} />
             </button>
           </div>
         </div>
       </div>
+
+      {debitResult && createPortal(
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="debit-result-title"
+            className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl"
+          >
+            <h2 id="debit-result-title" className="text-xl font-bold text-gray-800">
+              {debitResult.status === "FAILED"
+                ? "Trích nợ ngân hàng thất bại"
+                : "Đang chờ ngân hàng xác nhận"}
+            </h2>
+            <p className="mt-2 text-sm text-gray-600">Mã đơn</p>
+            <p className="mt-3 break-words text-2xl font-bold text-indigo-600">
+              {debitResult.orderCode}
+            </p>
+            {debitResult.status === "FAILED" ? (
+              <div className="mt-4 space-y-2 text-sm text-gray-700">
+                {debitResult.errorDesc && <p className="break-words text-red-700">{debitResult.errorDesc}</p>}
+                <p>Đơn hàng đã được lưu. Vui lòng thanh toán bằng tiền mặt tại căn tin.</p>
+              </div>
+            ) : showWaitNotice && (
+              <p role="status" className="mt-4 text-sm text-gray-700">
+                Đơn hàng đã được lưu. Vui lòng không đặt lại và kiểm tra trạng thái trong mục “Lịch sử” sau.
+              </p>
+            )}
+            {(debitResult.status === "FAILED" || showWaitNotice) && (
+              <button
+                type="button"
+                onClick={closeDebitResult}
+                className="mt-6 w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700"
+              >
+                Đóng
+              </button>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
 
       {successOrder && createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">

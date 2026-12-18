@@ -44,6 +44,15 @@ export const API = {
     COMPLETE_ME: withApiPrefix("/cart/me/complete"),
   },
 
+  AUTO_DEBIT: {
+    MY_ACCOUNT: withApiPrefix("/auto-debit/accounts/me"),
+    ACCOUNTS: withApiPrefix("/auto-debit/accounts"),
+    CONFIRM: (id) => withApiPrefix(`/auto-debit/accounts/${id}/confirm`),
+    CANCEL: (id) => withApiPrefix(`/auto-debit/accounts/${id}/cancel`),
+    CONFIRM_CANCEL: (id) => withApiPrefix(`/auto-debit/accounts/${id}/cancel/confirm`),
+    ORDER: (orderId) => withApiPrefix(`/auto-debit/orders/${orderId}`),
+  },
+
   MOMO: {
     CREATE: (orderId) => withApiPrefix(`/momo/create/${orderId}`),
     TOPUP: withApiPrefix("/momo/topup"),

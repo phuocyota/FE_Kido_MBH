@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { Home, History, BarChart, CreditCard, Menu, LogOut, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { Home, History, BarChart, CreditCard, Landmark, Menu, LogOut, UtensilsCrossed, MessageSquare } from "lucide-react";
 // import { Sparkles } from "lucide-react";
 // Moved to public/images/ to avoid bundling (430KB)
 // const bg = "/images/anh-can-tin-so-2.jpg";
@@ -139,6 +139,7 @@ const [avatarError, setAvatarError] = useState("");
     { name: "Lịch sử", path: "history", icon: History },
     { name: "Thống kê", path: "stats", icon: BarChart },
     { name: "Nạp tiền", path: "topup", icon: CreditCard },
+    { name: "Liên kết ngân hàng", path: "bank-link", icon: Landmark },
   ];
 
   const mobileMenu = menu.filter((item) => item.path !== "nutrition-ai");
@@ -227,7 +228,7 @@ const [avatarError, setAvatarError] = useState("");
 
 </div>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
               {menu.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -284,7 +285,7 @@ const [avatarError, setAvatarError] = useState("");
         >
           {/* Speed Dial Menu Items */}
           <div
-            className={`flex flex-col gap-3 mb-4 transition-all duration-150 origin-bottom ${
+            className={`flex max-h-[calc(100dvh-10rem)] flex-col gap-3 mb-3 overflow-y-auto p-1 transition-all duration-150 origin-bottom ${
               open ? "scale-100 opacity-100 pointer-events-auto" : "scale-0 opacity-0 pointer-events-none"
             }`}
           >
@@ -296,6 +297,7 @@ const [avatarError, setAvatarError] = useState("");
                     {item.name}
                   </span>
                   <button
+                    aria-label={item.name}
                     onClick={(e) => {
                       e.stopPropagation();
                       setOpen(false);
