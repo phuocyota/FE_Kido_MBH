@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Refrigerator,
   ShoppingBag,
   Store,
   Truck,
@@ -54,6 +55,7 @@ const menu = [
     ],
   },
   { name: "Đơn hàng", path: "/orders", icon: ShoppingBag },
+  { name: "Máy bán hàng", path: "/vending-machines", icon: Refrigerator },
   { name: "Bán trú", path: "/boarding-orders", icon: UtensilsCrossed },
   {
     name: "Nhân viên",
@@ -96,6 +98,12 @@ function isItemActive(pathname, item) {
 }
 
 function getTrail(pathname) {
+  const vendingPage = pathname.match(/^\/vending-machines\/([^/]+)(\/edit)?\/?$/);
+  if (vendingPage) {
+    const title = vendingPage[1] === "create" ? "Thêm máy bán hàng"
+      : vendingPage[2] ? "Sửa máy bán hàng" : "Chi tiết máy bán hàng";
+    return ["Máy bán hàng", title];
+  }
   for (const item of menu) {
     if (item.children) {
       const sub = item.children.find((s) => matchesPath(pathname, s));

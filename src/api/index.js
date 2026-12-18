@@ -20,3 +20,4 @@ export { orderApi } from "./orderApi";
 export { mealItemApi } from "./mealItemApi";
 export * from "./socketClient";
 export { default as axiosInstance } from "./axiosConfig";
+export { vendingMachineApi } from "./vendingMachineApi";
