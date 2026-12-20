@@ -1,21 +1,12 @@
 import React from "react";
-import { MACHINE_STATUSES, currency } from "./vendingMachineUtils";
-
-const STATUS_COLORS = {
-  ONLINE: "bg-emerald-50 text-emerald-700",
-  OFFLINE: "bg-slate-100 text-slate-600",
-  MAINTENANCE: "bg-amber-50 text-amber-800",
-  ERROR: "bg-rose-50 text-rose-700",
-  INACTIVE: "bg-slate-100 text-slate-600",
-};
+import { currency } from "./vendingMachineUtils";
 
 export function MockBadge() {
-  return <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">Dữ liệu mô phỏng</span>;
-}
-
-export function MachineStatusBadge({ status, active }) {
-  const key = active ? status : "INACTIVE";
-  return <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_COLORS[key]}`}>{MACHINE_STATUSES[key]}</span>;
+  return (
+    <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+      Dữ liệu mô phỏng
+    </span>
+  );
 }
 
 export function ShelfGrid({ shelves }) {
@@ -42,7 +33,9 @@ export function ShelfGrid({ shelves }) {
                 <div key={slot.code} className={`min-w-0 rounded-lg border p-3 text-xs ${tone}`}>
                   <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600">
                     <span className="font-bold text-slate-900">{slot.code}</span>
-                    <span>{slot.quantity}/{slot.capacity}</span>
+                    <span>
+                      {slot.quantity}/{slot.capacity}
+                    </span>
                   </div>
                   <p className="mt-1 break-words font-medium text-slate-700">{slot.productName || "Chưa gán"}</p>
                   {slot.priceOverride != null && slot.priceOverride !== "" && (

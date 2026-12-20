@@ -18,9 +18,6 @@ import TimeKeeping from "./pages/Employee/TimeKeeping";
 import PaySheet from "./pages/Employee/Paysheet";
 import Suppliers from "./pages/Suppliers/Suppliers";
 import Orders from "./pages/Orders/Orders";
-import VendingMachineList from "./pages/VendingMachines/VendingMachineList";
-import VendingMachineForm from "./pages/VendingMachines/VendingMachineForm";
-import VendingMachineDetail from "./pages/VendingMachines/VendingMachineDetail";
 import ProductTrace from "./pages/QR/ProductTrace";
 import Trace from "./pages/QR/Trace";
 import ProductLookup from "./pages/ProductLookup/ProductLookup";
@@ -55,6 +52,8 @@ const PrivateRoute = ({ children }) => {
   }
   return children;
 };
+
+const Vending = React.lazy(() => import("./pages/Vending"));
 
 const App = () => {
   return (
@@ -96,10 +95,15 @@ const App = () => {
                   <Route path="/customers" element={<Customers />} />
                   <Route path="/wallet-transactions" element={<WalletTransactions />} />
                   <Route path="/orders" element={<Orders />} />
-                  <Route path="/vending-machines" element={<VendingMachineList />} />
-                  <Route path="/vending-machines/create" element={<VendingMachineForm />} />
-                  <Route path="/vending-machines/:id" element={<VendingMachineDetail />} />
-                  <Route path="/vending-machines/:id/edit" element={<VendingMachineForm />} />
+                  <Route
+                    path="/vending/*"
+                    element={
+                      <React.Suspense fallback={<div className="p-5">Đang tải…</div>}>
+                        <Vending />
+                      </React.Suspense>
+                    }
+                  />
+                  <Route path="/vending-machines/*" element={<Navigate to="/vending/machines" replace />} />
                   <Route path="/boarding-orders" element={<BoardingOrder />} />
                   <Route path="/report-employee" element={<ReportEmployee />} />
                   <Route path="/warehouse" element={<WarehouseOverview />} />

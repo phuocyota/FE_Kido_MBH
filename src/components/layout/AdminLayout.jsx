@@ -55,7 +55,24 @@ const menu = [
     ],
   },
   { name: "Đơn hàng", path: "/orders", icon: ShoppingBag },
-  { name: "Máy bán hàng", path: "/vending-machines", icon: Refrigerator },
+  {
+    name: "Máy bán hàng",
+    icon: Refrigerator,
+    children: [
+      { name: "Tổng quan", path: "/vending", exact: true },
+      { name: "Danh sách máy", path: "/vending/machines", match: ["/vending/machines/"] },
+      { name: "Sản phẩm", path: "/vending/products", match: ["/vending/products/categories"] },
+      { name: "Kho hàng", path: "/vending/inventory", match: ["/vending/inventory/restock", "/vending/inventory/history"] },
+      { name: "Giao dịch", path: "/vending/transactions", match: ["/vending/transactions/"] },
+      { name: "Thẻ & ví", path: "/vending/cards", match: ["/vending/cards/"] },
+      { name: "Khách hàng", path: "/vending/customers", match: ["/vending/customers/"] },
+      { name: "Báo cáo", path: "/vending/reports" },
+      { name: "Cảnh báo", path: "/vending/alerts" },
+      { name: "Bảo trì", path: "/vending/maintenance" },
+      { name: "Quảng cáo", path: "/vending/advertising" },
+      { name: "Cài đặt", path: "/vending/settings" },
+    ],
+  },
   { name: "Bán trú", path: "/boarding-orders", icon: UtensilsCrossed },
   {
     name: "Nhân viên",
@@ -88,6 +105,7 @@ const COLLAPSE_KEY = "admin.sidebarCollapsed";
 
 function matchesPath(pathname, item) {
   if (!item.path) return false;
+  if (item.exact) return pathname === item.path || pathname === item.path + "/";
   if (item.path === "/") return pathname === "/";
   return [item.path, ...(item.match || [])].some((p) => pathname.startsWith(p));
 }
@@ -98,11 +116,17 @@ function isItemActive(pathname, item) {
 }
 
 function getTrail(pathname) {
-  const vendingPage = pathname.match(/^\/vending-machines\/([^/]+)(\/edit)?\/?$/);
-  if (vendingPage) {
-    const title = vendingPage[1] === "create" ? "Thêm máy bán hàng"
-      : vendingPage[2] ? "Sửa máy bán hàng" : "Chi tiết máy bán hàng";
-    return ["Máy bán hàng", title];
+  const [, section, resource, id, action] = pathname.split("/");
+  if (section === "vending" && id) {
+    const title = {
+      machines: id === "new" ? "Lắp đặt máy mới" : action === "edit" ? "Chỉnh sửa máy" : action === "simulator" ? "Mô phỏng mua hàng" : "Chi tiết máy",
+      products: "Danh mục sản phẩm",
+      inventory: id === "history" ? "Lịch sử kho" : "Thao tác tồn kho",
+      transactions: "Chi tiết giao dịch",
+      cards: id === "top-ups" ? "Lịch sử nạp tiền" : "Chi tiết thẻ",
+      customers: "Chi tiết khách hàng",
+    }[resource];
+    if (title) return ["Máy bán hàng", title];
   }
   for (const item of menu) {
     if (item.children) {
