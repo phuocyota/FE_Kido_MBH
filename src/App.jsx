@@ -53,6 +53,8 @@ const PrivateRoute = ({ children }) => {
   return children;
 };
 
+const Vending = React.lazy(() => import("./pages/Vending"));
+
 const App = () => {
   return (
     <>
@@ -93,6 +95,15 @@ const App = () => {
                   <Route path="/customers" element={<Customers />} />
                   <Route path="/wallet-transactions" element={<WalletTransactions />} />
                   <Route path="/orders" element={<Orders />} />
+                  <Route
+                    path="/vending/*"
+                    element={
+                      <React.Suspense fallback={<div className="p-5">Đang tải…</div>}>
+                        <Vending />
+                      </React.Suspense>
+                    }
+                  />
+                  <Route path="/vending-machines/*" element={<Navigate to="/vending/machines" replace />} />
                   <Route path="/boarding-orders" element={<BoardingOrder />} />
                   <Route path="/report-employee" element={<ReportEmployee />} />
                   <Route path="/warehouse" element={<WarehouseOverview />} />
