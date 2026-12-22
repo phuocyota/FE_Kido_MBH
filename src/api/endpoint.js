@@ -15,6 +15,9 @@ export const API = {
     ITEM: (itemId) => `${API_BASE_URL}/cart/me/items/${itemId}`,
     COMPLETE: `${API_BASE_URL}/cart/me/complete`,
   },
+  AUTO_DEBIT: {
+    ORDER: (orderId) => `${API_BASE_URL}/auto-debit/orders/${encodeURIComponent(orderId)}`,
+  },
   ORDERS: {
     PENDING_CASH: `${API_BASE_URL}/orders/pending-cash`,
     PREPARING: `${API_BASE_URL}/orders/preparing`,

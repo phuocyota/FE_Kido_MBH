@@ -1,7 +1,7 @@
 
 
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 
 import Header from "../../components/Order/Header";
@@ -12,6 +12,7 @@ import {
   completeCart,
   deleteCartItem,
   getMyCart,
+  getOrderAutoDebit,
   updateCartItem,
   // getMyCartItems,
 } from "../../api/cart";
@@ -22,6 +23,8 @@ import {
 
 // Giá tối đa của món được hiển thị trên menu
 const MAX_PRODUCT_PRICE = 100000;
+const AUTO_DEBIT_POLL_INTERVAL = 3000;
+const AUTO_DEBIT_CLOSE_DELAY = 60000;
 
 // paymentMethod trên FE -> giá trị gửi lên backend
 const PAYMENT_METHOD_BE = {
@@ -72,11 +75,73 @@ export default function Order() {
   const [noteValue, setNoteValue] = useState("");
   const [confirmModal, setConfirmModal] = useState(false);
   const [successModal, setSuccessModal] = useState(null);
+  const [autoDebitModal, setAutoDebitModal] = useState(null);
+  const autoDebitPolling = useRef(null);
 
   const [pickupType, setPickupType] = useState("Lấy liền");
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [amount, setAmount] = useState(null);
   const [remaining, setRemaining] = useState(null);
+
+  const pendingOrderId = autoDebitModal?.status === "PENDING" ? autoDebitModal.orderId : null;
+  const autoDebitOrderNumber = autoDebitModal?.orderNumber;
+
+  useEffect(() => {
+    if (!pendingOrderId) return;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    autoDebitPolling.current = controller;
+
+    const closeTimer = setTimeout(() => {
+      if (signal.aborted) return;
+      setAutoDebitModal((current) =>
+        current?.status === "PENDING" ? { ...current, canClose: true } : current
+      );
+    }, AUTO_DEBIT_CLOSE_DELAY);
+
+    const poll = async () => {
+      let autoDebit;
+      try {
+        autoDebit = await getOrderAutoDebit(pendingOrderId, signal);
+      } catch {
+        // A failed request leaves the bank's decision unknown.
+      }
+
+      if (signal.aborted) return;
+
+      if (autoDebit?.status === "SUCCESS") {
+        setAutoDebitModal(null);
+        setSuccessModal(autoDebitOrderNumber);
+        return;
+      }
+
+      if (autoDebit?.status === "FAILED") {
+        setAutoDebitModal((current) => ({
+          ...current,
+          status: "FAILED",
+          errorDesc: autoDebit.errorDesc,
+        }));
+        return;
+      }
+
+      pollTimer = setTimeout(poll, AUTO_DEBIT_POLL_INTERVAL);
+    };
+
+    let pollTimer = setTimeout(poll, AUTO_DEBIT_POLL_INTERVAL);
+
+    return () => {
+      controller.abort();
+      clearTimeout(pollTimer);
+      clearTimeout(closeTimer);
+      autoDebitPolling.current = null;
+    };
+  }, [pendingOrderId, autoDebitOrderNumber]);
+
+  const closeAutoDebitModal = () => {
+    autoDebitPolling.current?.abort();
+    setAutoDebitModal(null);
+  };
 
   // console.log("LOCAL TOKEN:", localStorage.getItem("accessToken"));
   // console.log("STUDENT:", localStorage.getItem("student"));
@@ -225,16 +290,8 @@ const filteredProducts =
 
   const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
 
-  // Số tiền tối đa có thể trừ ví:
-  // - QR: số tiền của mã QR
-  // - Học sinh: số dư ví (không âm) + hạn mức nợ còn lại
-  const walletAvailable = amount != null
-    ? Number(amount) || 0
-    : Math.max(0, Number(student?.balance) || 0) +
-      Math.max(0, Number(student?.debtLimit) || 0);
-
-  // Đơn vượt quá số tiền có thể trừ ví -> chỉ cho MoMo hoặc tiền mặt
-  const canPayByWallet = total <= walletAvailable;
+  const walletAvailable = Number(amount) || 0;
+  const canPayByWallet = amount == null || total <= walletAvailable;
 
   const handlePayment = () => {
     if (cart.length === 0) {
@@ -262,7 +319,7 @@ const filteredProducts =
 
 
   const handleConfirmPayment = async () => {
-    if (isSubmitting) return;
+    if (isSubmitting || autoDebitModal) return;
 
     if (paymentMethod === "card" && !canPayByWallet) {
       alert("Số dư ví không đủ, vui lòng chọn MoMo hoặc tiền mặt");
@@ -287,7 +344,7 @@ const filteredProducts =
       const order = payload?.order || payload;
       const orderNumber = order?.orderNumber || order?.code || order?.id || generateOrderNumber();
 
-      if (paymentMethod === "card" && student) {
+      if (!order?.autoDebit && paymentMethod === "card" && student) {
         const balanceBefore = Number(student.balance || 0);
         const balanceAfter = balanceBefore - total;
         const debtIncrease = Math.max(0, -balanceAfter) - Math.max(0, -balanceBefore);
@@ -303,7 +360,16 @@ const filteredProducts =
       }
 
       setConfirmModal(false);
-      setSuccessModal(orderNumber);
+      if (order?.autoDebit && order.autoDebit.status !== "SUCCESS") {
+        setAutoDebitModal({
+          orderId: order.id,
+          orderNumber,
+          status: order.autoDebit.status,
+          errorDesc: order.autoDebit.errorDesc,
+        });
+      } else {
+        setSuccessModal(orderNumber);
+      }
       setCart([]);
       setRemaining(amount);
     } catch (error) {
@@ -437,6 +503,8 @@ const filteredProducts =
           isSubmitting={isSubmitting}
           successModal={successModal}
           setSuccessModal={setSuccessModal}
+          autoDebitModal={autoDebitModal}
+          closeAutoDebitModal={closeAutoDebitModal}
           pickupType={pickupType}
           setPickupType={setPickupType}
           paymentMethod={paymentMethod}

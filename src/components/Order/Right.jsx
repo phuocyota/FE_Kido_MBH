@@ -29,6 +29,8 @@ export default function Right({
   isSubmitting,
   successModal,
   setSuccessModal,
+  autoDebitModal,
+  closeAutoDebitModal,
   pickupType,
   setPickupType,
   paymentMethod,
@@ -38,6 +40,7 @@ export default function Right({
 }) {
 
   const navigate = useNavigate();
+  const autoDebitFailed = autoDebitModal?.status === "FAILED";
 
   return (
     <div className="w-[40%] bg-white rounded-xl m-3 shadow flex flex-col p-4">
@@ -266,6 +269,58 @@ export default function Right({
             >
               OK
             </button>
+          </div>
+        </div>
+      )}
+
+      {autoDebitModal && (
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auto-debit-title"
+            className="bg-white rounded-2xl p-6 w-[350px] text-center"
+          >
+            <div aria-live="polite">
+              <h2
+                id="auto-debit-title"
+                className={`text-xl font-bold mb-2 ${autoDebitFailed ? "text-red-600" : "text-blue-600"}`}
+              >
+                {autoDebitFailed
+                  ? "Ngân hàng trừ tiền không thành công"
+                  : "Đang chờ ngân hàng xác nhận"}
+              </h2>
+              <p className="text-gray-600">Số thứ tự của bạn</p>
+              <p className="text-4xl font-bold text-blue-600 my-3 break-words">
+                #{autoDebitModal.orderNumber}
+              </p>
+              {autoDebitFailed && (
+                <>
+                  {autoDebitModal.errorDesc && (
+                    <p className="text-sm text-red-600 mb-2 break-words">{autoDebitModal.errorDesc}</p>
+                  )}
+                  <p className="text-gray-700">
+                    Đơn hàng vẫn giữ số thứ tự này. Vui lòng thanh toán bằng tiền mặt tại quầy.
+                  </p>
+                </>
+              )}
+              {!autoDebitFailed && autoDebitModal.canClose && (
+                <p className="text-gray-700">
+                  Đơn hàng đã được lưu. Vui lòng không đặt lại đơn và nhờ nhân viên hỗ trợ.
+                </p>
+              )}
+            </div>
+            {(autoDebitFailed || autoDebitModal.canClose) && (
+              <button
+                onClick={() => {
+                  closeAutoDebitModal();
+                  navigate("/");
+                }}
+                className="w-full mt-4 bg-blue-600 text-white py-3 rounded-xl"
+              >
+                Đóng
+              </button>
+            )}
           </div>
         </div>
       )}
