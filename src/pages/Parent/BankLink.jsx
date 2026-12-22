@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import BankLinkInfo, { RegistrationFee } from "./BankLinkInfo";
 import { Landmark } from "lucide-react";
 import {
   cancelAutoDebitAccount,
@@ -25,6 +27,7 @@ const inputClass = "mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 
 const primaryButton = "w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60";
 
 export default function BankLink() {
+  const [termsOpen, setTermsOpen] = useState(false);
   const [account, setAccount] = useState(undefined);
   const [loadError, setLoadError] = useState("");
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -65,8 +68,12 @@ export default function BankLink() {
   }, [expiresAt]);
 
   const updateField = (event) => {
-    const { name, type, value, checked } = event.target;
-    setForm((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
+    const { name, value } = event.target;
+    setForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const setTermsAccepted = (acceptTerms) => {
+    setForm((current) => ({ ...current, acceptTerms }));
   };
 
   const applyAccountResult = (result, unlinking) => {
@@ -76,6 +83,7 @@ export default function BankLink() {
       setOtpStep({
         id: result.id,
         unlinking,
+        triesLeft: result.otpTryTimes,
         expiresAt: seconds == null ? null : Date.now() + seconds * 1000,
       });
     } else if (unlinking ? result.status === "CANCELLED" : result.status === "ACTIVE") {
@@ -181,7 +189,21 @@ export default function BankLink() {
 
   return (
     <div className="mx-auto max-w-xl space-y-5 pb-20 md:pb-8">
-      <h1 className="text-xl font-bold text-gray-800">Liên kết ngân hàng</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-xl font-bold text-gray-800">Liên kết ngân hàng</h1>
+        <Link
+          to="/bank-link/guide"
+          className="shrink-0 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-blue-700 shadow-sm"
+        >
+          Hướng dẫn
+        </Link>
+      </div>
+      {termsOpen && (
+        <BankLinkInfo
+          onClose={() => setTermsOpen(false)}
+          onAccept={() => setTermsAccepted(true)}
+        />
+      )}
       <div className="flex items-start gap-4 rounded-3xl bg-gradient-to-r from-blue-600 to-indigo-600 p-4 text-white shadow-lg sm:p-5">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20">
           <Landmark size={24} />
@@ -226,6 +248,9 @@ export default function BankLink() {
                   onChange={(event) => setOtp(event.target.value)}
                 />
               </label>
+              {otpStep.triesLeft != null && (
+                <p className="text-sm text-gray-700">Số lần nhập OTP còn lại: {otpStep.triesLeft}</p>
+              )}
               {secondsLeft != null && (
                 <p className="text-sm text-gray-600">Thời gian còn lại của mã OTP: {secondsLeft} giây</p>
               )}
@@ -317,19 +342,45 @@ export default function BankLink() {
                   />
                 </label>
               ))}
-              <label className="flex items-start gap-2 text-sm text-gray-700">
+              <RegistrationFee />
+              <div className="flex items-start gap-2 text-sm text-gray-700">
                 <input
+                  id="acceptTerms"
                   type="checkbox"
                   name="acceptTerms"
                   checked={form.acceptTerms}
-                  onChange={updateField}
+                  aria-labelledby="terms-label"
+                  onChange={() => form.acceptTerms ? setTermsAccepted(false) : setTermsOpen(true)}
                   className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
                 />
-                Tôi đồng ý điều khoản trích nợ tự động của EPAY
-              </label>
-              <button type="submit" className={primaryButton}>
-                {busy ? "Đang gửi yêu cầu..." : "Liên kết ngân hàng"}
-              </button>
+                <span id="terms-label">
+                  <label htmlFor="acceptTerms">Tôi đã đọc và đồng ý với </label>
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    className="inline text-left font-semibold text-blue-700 underline underline-offset-2"
+                    onClick={() => setTermsOpen(true)}
+                  >
+                    Điều kiện và Điều khoản sử dụng dịch vụ hỗ trợ thu hộ thông qua trích nợ tự động của EPAY
+                  </button>
+                  <label htmlFor="acceptTerms"> và phí đăng ký 1.100đ.</label>
+                </span>
+              </div>
+              <div className="space-y-2">
+                <button
+                  type="submit"
+                  disabled={!form.acceptTerms}
+                  aria-describedby={!form.acceptTerms ? "terms-hint" : undefined}
+                  className={primaryButton}
+                >
+                  {busy ? "Đang gửi yêu cầu..." : "Liên kết ngân hàng"}
+                </button>
+                {!form.acceptTerms && (
+                  <p id="terms-hint" className="text-center text-sm text-gray-600">
+                    Vui lòng đọc và đồng ý điều khoản để tiếp tục.
+                  </p>
+                )}
+              </div>
             </fieldset>
           </form>
         )}
