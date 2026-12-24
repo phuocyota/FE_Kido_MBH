@@ -186,11 +186,11 @@ export default function QRVerify({ onSuccess }: Props) {
         <div
             className="
                 flex flex-col items-center
-                px-4 py-6
-                bg-black text-white
+                rounded-2xl p-4
+                bg-blue-50 text-slate-900
             "
         >
-            <p className="text-white/80 mb-6">
+            <p className="mb-3 text-lg font-semibold">
                 Đưa mã QR vào camera để tiếp tục
             </p>
 
@@ -199,7 +199,8 @@ export default function QRVerify({ onSuccess }: Props) {
                     relative
                     w-full
                     max-w-[500px]
-                    aspect-[4/3] sm:aspect-[4/3] lg:h-[350px] lg:aspect-auto
+                    aspect-[4/3]
+                    overflow-hidden rounded-xl bg-slate-900
                 "
             >
                 <video
@@ -208,7 +209,6 @@ export default function QRVerify({ onSuccess }: Props) {
                     muted
                     playsInline
                     className="
-                        rounded-xl shadow-lg
                         w-full h-full
                         object-cover
                     "
@@ -241,9 +241,9 @@ export default function QRVerify({ onSuccess }: Props) {
 
             <div
                 className="
-                    mt-4
-                    text-sm sm:text-lg
-                    font-medium
+                    mt-3
+                    text-base
+                    font-medium text-slate-700
                     text-center
                 "
             >
@@ -255,22 +255,21 @@ export default function QRVerify({ onSuccess }: Props) {
                     type="button"
                     onClick={startCamera}
                     className="
-                        mt-4
-                        rounded-lg
-                        bg-white
-                        px-4 py-2
-                        text-sm font-semibold
-                        text-black
-                        hover:bg-gray-100
-                        active:bg-gray-200
-                        transition
+                        mt-3 h-12
+                        rounded-xl
+                        bg-blue-600
+                        px-6
+                        text-base font-semibold
+                        text-white
+                        active:bg-blue-800
+                        transition-colors
                     "
                 >
                     Bật camera
                 </button>
             )}
 
-            <div className="mt-3 text-xs text-gray-400 text-center sm:hidden">
+            <div className="mt-3 text-sm text-slate-600 text-center sm:hidden">
                 {cameraError
                     ? "Nếu trình duyệt đã chặn, hãy cấp quyền camera trong thanh địa chỉ rồi bấm lại."
                     : "Giữ điện thoại ngang tầm mã QR và đủ ánh sáng"}

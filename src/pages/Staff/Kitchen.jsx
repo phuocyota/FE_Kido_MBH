@@ -3,7 +3,7 @@ import CashOrders from "../../components/Staff/CashOrders";
 import PendingOrders from "../../components/Staff/PendingOrders";
 import DoneOrders from "../../components/Staff/DoneOrders";
 import bgCantin from "../../assets/anh-can-tin-so-2.webp";
-import { getActiveKitchenOrders, getReadyToPickupOrders, updateOrderToReadyToPickup, updateOrderToDone, receiveCashPayment } from "../../api/orders";
+import { getActiveKitchenOrders, getReadyToPickupOrders, updateOrderToReadyToPickup, updateOrderToDone, receiveCashPayment, cancelOrder } from "../../api/orders";
 import { useNavigate } from "react-router-dom";
 import StaffHeader from "../../components/Staff/StaffHeader"; 
 import { clearAuthSession, getAccessToken, isKitchenToken } from "../../api/session";
@@ -205,23 +205,18 @@ useEffect(() => {
       }
 
       else if (action === "cancel") {
-        updated = orders.map(o =>
-          o.orderKey === order.orderKey
-            ? {
-              ...o,
-              status: "cancelled",
-              isRefunded: true,
-              cancelReason: extra.reason || "Không có lý do"
-            }
-            : o
-        );
+        await cancelOrder(order.orderKey, extra.reason || "Không có lý do");
+        updated = orders.filter(o => o.orderKey !== order.orderKey);
       }
 
       setOrders(updated);
       setConfirmModal(null);
     } catch (error) {
       console.error(`Lỗi cập nhật đơn hàng (${action}):`, error);
-      alert(`❌ Lỗi cập nhật trạng thái: ${error?.message || "Thử lại"}`);
+      const message = error?.message?.includes("ORDER_ALREADY_SENT_TO_KITCHEN")
+        ? "Đơn đã thanh toán và chuyển vào bếp nên không hủy được"
+        : error?.message;
+      alert(`❌ Lỗi cập nhật trạng thái: ${message || "Thử lại"}`);
     }
   };
 

@@ -1,7 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CreditCard, QrCode, UserRound } from "lucide-react";
 
 import bg from "../../assets/anh-can-tin-so-2.webp";
+import logo from "../../assets/kido.webp";
 
 import QRVerify from "../../components/FaceId/QRVerify";
 import { loginByCard, loginStudent } from "../../api/auth";
@@ -212,91 +214,56 @@ export default function Welcome() {
     };
   }, []);
 
+  const tabs = [
+    { key: "card", label: "Quẹt thẻ", icon: <CreditCard size={22} aria-hidden="true" /> },
+    { key: "qr", label: "Mã QR", icon: <QrCode size={22} aria-hidden="true" /> },
+    { key: "account", label: "Tài khoản", icon: <UserRound size={22} aria-hidden="true" /> },
+  ];
+
   return (
     <div
-      className="
-        h-screen
-        w-full
-        bg-cover
-        bg-center
-        flex
-        items-center
-        justify-center
-        relative
-      "
+      className="relative flex h-dvh w-full overflow-y-auto bg-cover bg-center p-4"
       style={{
-        backgroundImage: `url(${bg})`,
+        backgroundImage: `linear-gradient(rgba(23, 37, 84, 0.35), rgba(23, 37, 84, 0.35)), url(${bg})`,
       }}
     >
-      <div className="absolute inset-0 bg-black/40"></div>
-
-      <div className="relative bg-black/35 backdrop-blur-2xl border border-white/20 p-10 rounded-3xl text-center text-white w-[420px] shadow-2xl">
-        <div className="text-6xl mb-4">🍔</div>
+      <div className="m-auto w-full max-w-[480px] rounded-3xl bg-white p-6 text-center text-slate-900 shadow-2xl sm:p-8">
+        <img
+          src={logo}
+          alt="Kido"
+          className="mx-auto h-24 w-24 rounded-2xl object-cover"
+        />
+        <h1 className="mt-4 text-3xl font-bold">Chào em!</h1>
+        <p className="mt-1 text-lg text-slate-600">Chọn cách đăng nhập để đặt món</p>
 
         {/* TAB */}
-        <div className="flex mb-5 border-b border-white/30">
-
-          <button
-            onClick={() => setTab("card")}
-            className={`flex-1 py-2 text-sm font-medium ${tab === "card"
-              ? "border-b-2 border-white text-white"
-              : "text-white/60"
+        <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
+          {tabs.map(({ key, label, icon }) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={tab === key}
+              onClick={() => setTab(key)}
+              className={`flex min-h-16 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl text-base font-semibold transition-colors ${
+                tab === key
+                  ? "bg-blue-600 text-white"
+                  : "text-slate-600 active:bg-slate-200"
               }`}
-          >
-            🎫 Quẹt thẻ
-          </button>
-
-          <button
-            onClick={() => setTab("qr")}
-            className={`
-              flex-1
-              py-2
-              text-sm
-              font-medium
-              ${tab === "qr"
-                ? "border-b-2 border-white text-white"
-                : "text-white/60"
-              }
-            `}
-          >
-            📷 QR
-          </button>
-
-          <button
-            onClick={() => setTab("account")}
-            className={`flex-1 py-2 text-sm font-medium ${tab === "account"
-              ? "border-b-2 border-white text-white"
-              : "text-white/60"
-              }`}
-          >
-            🔑 Tài khoản
-          </button>
-
-          {/* Face ID disabled: QR-only flow */}
-          {/* <button
-            onClick={() => setTab("face")}
-            className={`
-              flex-1
-              py-2
-              text-sm
-              font-medium
-              ${tab === "face"
-                ? "border-b-2 border-white text-white"
-                : "text-white/60"
-              }
-            `}
-          >
-            😊 Face ID
-          </button> */}
-
+            >
+              {icon}
+              {label}
+            </button>
+          ))}
         </div>
 
         {tab === "card" && (
-          <div className="mt-4 rounded-2xl bg-black/60 p-6">
-            <div className="text-5xl mb-4">💳</div>
-            <p className="text-lg font-semibold">Đưa thẻ vào máy đọc</p>
-            <p className="text-sm text-white/70 mt-2">
-              Hệ thống sẽ lấy chuỗi số đọc được làm cardId để đăng nhập.
+          <div className="mt-4 rounded-2xl bg-blue-50 px-6 py-8">
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-blue-600 text-white ring-8 ring-blue-200 motion-safe:animate-pulse">
+              <CreditCard size={44} aria-hidden="true" />
+            </div>
+            <p className="mt-6 text-2xl font-bold">Đưa thẻ vào máy đọc</p>
+            <p className="mt-2 text-base text-slate-600">
+              Giữ thẻ yên một chút, thực đơn sẽ tự hiện ra.
             </p>
           </div>
         )}
@@ -316,12 +283,10 @@ export default function Welcome() {
         {tab === "account" && (
           <form
             onSubmit={handleAccountLogin}
-            className="mt-4 rounded-2xl bg-black/60 p-6 text-left space-y-4"
+            className="mt-4 space-y-4 text-left"
           >
-            <div>
-              <label className="block text-sm text-white/80 mb-1">
-                Tài khoản
-              </label>
+            <label className="block">
+              <span className="mb-1 block font-semibold text-slate-700">Tài khoản</span>
               <input
                 type="text"
                 autoComplete="username"
@@ -329,15 +294,13 @@ export default function Welcome() {
                 onChange={(e) =>
                   setAccount((prev) => ({ ...prev, username: e.target.value }))
                 }
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/60"
+                className="h-14 w-full rounded-xl border border-slate-300 px-4 text-lg outline-none placeholder:text-slate-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
                 placeholder="Email hoặc mã học sinh"
               />
-            </div>
+            </label>
 
-            <div>
-              <label className="block text-sm text-white/80 mb-1">
-                Mật khẩu
-              </label>
+            <label className="block">
+              <span className="mb-1 block font-semibold text-slate-700">Mật khẩu</span>
               <input
                 type="password"
                 autoComplete="current-password"
@@ -345,19 +308,19 @@ export default function Welcome() {
                 onChange={(e) =>
                   setAccount((prev) => ({ ...prev, password: e.target.value }))
                 }
-                className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-white/40 outline-none focus:border-white/60"
+                className="h-14 w-full rounded-xl border border-slate-300 px-4 text-lg outline-none placeholder:text-slate-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
                 placeholder="Nhập mật khẩu"
               />
-            </div>
+            </label>
 
             {accountError && (
-              <p className="text-sm text-red-300">{accountError}</p>
+              <p role="alert" className="font-medium text-red-600">{accountError}</p>
             )}
 
             <button
               type="submit"
               disabled={accountLoading}
-              className="w-full rounded-xl bg-white text-black font-semibold py-3 disabled:opacity-60"
+              className="h-14 w-full cursor-pointer rounded-xl bg-blue-600 text-lg font-bold text-white transition-colors active:bg-blue-800 disabled:opacity-60"
             >
               {accountLoading ? "Đang đăng nhập..." : "Đăng nhập"}
             </button>

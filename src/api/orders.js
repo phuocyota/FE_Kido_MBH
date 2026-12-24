@@ -158,6 +158,12 @@ export const updateOrderToDone = async (orderId) => {
   return normalizeOrder(response?.data || response, "DONE");
 };
 
+export const cancelOrder = (orderId, reason) =>
+  kitchenRequest(API.ORDERS.CANCEL(orderId), {
+    method: "PUT",
+    body: JSON.stringify({ reason }),
+  });
+
 export const receiveCashPayment = async (orderId, amount) => {
   const response = await kitchenRequest(API.ORDERS.RECEIVE_CASH(orderId), {
     method: "POST",

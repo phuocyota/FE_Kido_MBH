@@ -1,4 +1,7 @@
 // Dữ liệu giả cho các trang /review (chỉ xem giao diện, không gọi API)
+import banhMi from "../../assets/banhmi.jpg";
+import suaChua from "../../assets/sua_chua_nho.jpg";
+import traChanh from "../../assets/trachanh.jpg";
 
 export const MOCK_STUDENT = {
   id: "HS001",
@@ -14,7 +17,7 @@ export const MOCK_CATEGORIES = [
   {
     name: "Đồ ăn",
     products: [
-      { id: 1, name: "Bánh mì thịt", price: 20000, unit: "ổ" },
+      { id: 1, name: "Bánh mì thịt", price: 20000, unit: "ổ", image: banhMi },
       { id: 2, name: "Xôi gà", price: 25000, unit: "hộp" },
       { id: 3, name: "Cơm chiên", price: 30000, unit: "đĩa" },
       { id: 4, name: "Mì xào bò", price: 35000, unit: "đĩa" },
@@ -25,7 +28,7 @@ export const MOCK_CATEGORIES = [
     name: "Đồ uống",
     products: [
       { id: 6, name: "Sữa tươi", price: 10000, unit: "hộp" },
-      { id: 7, name: "Trà đào", price: 18000, unit: "ly" },
+      { id: 7, name: "Trà đào", price: 18000, unit: "ly", image: traChanh },
       { id: 8, name: "Nước cam", price: 20000, unit: "ly" },
     ],
   },
@@ -33,7 +36,7 @@ export const MOCK_CATEGORIES = [
     name: "Ăn vặt",
     products: [
       { id: 9, name: "Bánh flan", price: 12000, unit: "hũ" },
-      { id: 10, name: "Sữa chua", price: 10000, unit: "hũ" },
+      { id: 10, name: "Sữa chua", price: 10000, unit: "hũ", image: suaChua },
     ],
   },
 ];

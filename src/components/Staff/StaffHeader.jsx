@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import header1 from "../../assets/header1.png";
 import header2 from "../../assets/header2.png";
 import header3 from "../../assets/header3.png";
@@ -44,6 +45,14 @@ export default function StaffHeader({
             Nhân viên căn tin
           </p>
         </div>
+
+        <Link
+          to="/pickup"
+          target="_blank"
+          className="ml-2 bg-white text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-xl text-sm font-semibold"
+        >
+          Màn hình gọi số
+        </Link>
 
         <button
           onClick={onLogout}

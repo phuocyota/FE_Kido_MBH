@@ -65,12 +65,14 @@ export default function ReviewOrder() {
 
   return (
     <div
-      className="h-screen flex flex-col bg-cover bg-center"
-      style={{ backgroundImage: `url(${bgImg})` }}
+      className="h-dvh flex flex-col bg-cover bg-center"
+      style={{
+        backgroundImage: `linear-gradient(rgba(219, 234, 254, 0.85), rgba(219, 234, 254, 0.85)), url(${bgImg})`,
+      }}
     >
       <Header student={student} />
 
-      <div className="flex flex-1 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
         <Left
           categories={categories}
           activeCategory={activeCategory}

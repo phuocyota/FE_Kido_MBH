@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 const PAGES = [
   { to: "/review/order", label: "Màn hình đặt món (học sinh)", note: "Dữ liệu giả, không cần quẹt thẻ" },
   { to: "/review/kitchen", label: "Màn hình bếp / thu ngân", note: "Dữ liệu giả, không cần đăng nhập" },
+  { to: "/review/pickup", label: "Màn hình gọi số (TV)", note: "Dữ liệu giả, không cần đăng nhập" },
   { to: "/", label: "Trang chào (quét thẻ / QR)", note: "Trang thật, vốn không cần đăng nhập" },
   { to: "/cashier/login", label: "Đăng nhập thu ngân", note: "Trang thật" },
 ];

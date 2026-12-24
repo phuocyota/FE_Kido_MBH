@@ -6,10 +6,12 @@ import Home from "./pages/Student/Order";
 import Login from "./pages/Admin/Login";
 import Welcome from "./pages/Student/Welcome";
 import Kitchen from "./pages/Staff/Kitchen";
+import PickupDisplay from "./pages/Staff/PickupDisplay";
 import RegisterFace from "./components/FaceId/RegisterFace";
 import ReviewIndex from "./pages/Review/ReviewIndex";
 import ReviewOrder from "./pages/Review/ReviewOrder";
 import ReviewKitchen from "./pages/Review/ReviewKitchen";
+import ReviewPickup from "./pages/Review/ReviewPickup";
 
 import KitchenRoute from "./routes/KitchenRoute";
 import StudentRoute from "./routes/StudentRoute";
@@ -45,6 +47,16 @@ const App = () => {
           element={<Login />}
         />
 
+        {/* MÀN HÌNH GỌI SỐ (TV) */}
+        <Route
+          path={"/pickup"}
+          element={
+            <KitchenRoute>
+              <PickupDisplay />
+            </KitchenRoute>
+          }
+        />
+
         {/* KITCHEN */}
         <Route
           path={"/kitchen"}
@@ -59,6 +71,7 @@ const App = () => {
         <Route path={"/review"} element={<ReviewIndex />} />
         <Route path={"/review/order"} element={<ReviewOrder />} />
         <Route path={"/review/kitchen"} element={<ReviewKitchen />} />
+        <Route path={"/review/pickup"} element={<ReviewPickup />} />
 
       </Routes>
     </>

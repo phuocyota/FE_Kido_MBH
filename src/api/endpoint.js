@@ -23,6 +23,7 @@ export const API = {
     UPDATE_STATUS: (id, status) => `${API_BASE_URL}/orders/${id}/${status}`,
     UPDATE_READY_TO_PICKUP: (id) => `${API_BASE_URL}/orders/${id}/ready-to-pickup`,
     UPDATE_DONE: (id) => `${API_BASE_URL}/orders/${id}/done`,
+    CANCEL: (id) => `${API_BASE_URL}/orders/${id}/cancel`,
     RECEIVE_CASH: (id) => `${API_BASE_URL}/orders/${id}/receive-cash`,
   },
   GRADE: {
