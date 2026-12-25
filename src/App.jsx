@@ -2,40 +2,77 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
-
 import Home from "./pages/Student/Order";
 import Login from "./pages/Admin/Login";
-
 import Welcome from "./pages/Student/Welcome";
 import Kitchen from "./pages/Staff/Kitchen";
+import PickupDisplay from "./pages/Staff/PickupDisplay";
 import RegisterFace from "./components/FaceId/RegisterFace";
+import ReviewIndex from "./pages/Review/ReviewIndex";
+import ReviewOrder from "./pages/Review/ReviewOrder";
+import ReviewKitchen from "./pages/Review/ReviewKitchen";
+import ReviewPickup from "./pages/Review/ReviewPickup";
+
+import KitchenRoute from "./routes/KitchenRoute";
+import StudentRoute from "./routes/StudentRoute";
 
 const App = () => {
+
   return (
     <>
       <Toaster position="top-right" />
 
       <Routes>
-        {/* LOGIN (KHÔNG CÓ HEADER) */}
-        <Route path="/login" element={<Login />} />
 
-        {/* CÁC TRANG CÓ HEADER */}
+        {/* STUDENT */}
+        <Route path={"/"} element={<Welcome />} />
+
         <Route
-          path="/*"
+          path={"/order"}
           element={
-            <>
-              {/* <Header /> */}
-              <Routes>
-                <Route path="/" element={<Welcome />} />
-                <Route path="/register" element={<RegisterFace />} />
-                <Route path="/order" element={<Home />} />
-
-                <Route path="/kitchen" element={<Kitchen />} />
-              </Routes>
-
-            </>
+            <StudentRoute>
+              <Home />
+            </StudentRoute>
           }
         />
+
+        <Route
+          path={"/register"}
+          element={<RegisterFace />}
+        />
+
+        {/* CASHIER LOGIN */}
+        <Route
+          path={"/cashier/login"}
+          element={<Login />}
+        />
+
+        {/* MÀN HÌNH GỌI SỐ (TV) */}
+        <Route
+          path={"/pickup"}
+          element={
+            <KitchenRoute>
+              <PickupDisplay />
+            </KitchenRoute>
+          }
+        />
+
+        {/* KITCHEN */}
+        <Route
+          path={"/kitchen"}
+          element={
+            <KitchenRoute>
+              <Kitchen />
+            </KitchenRoute>
+          }
+        />
+
+        {/* REVIEW: xem giao diện bằng dữ liệu giả, không cần đăng nhập */}
+        <Route path={"/review"} element={<ReviewIndex />} />
+        <Route path={"/review/order"} element={<ReviewOrder />} />
+        <Route path={"/review/kitchen"} element={<ReviewKitchen />} />
+        <Route path={"/review/pickup"} element={<ReviewPickup />} />
+
       </Routes>
     </>
   );

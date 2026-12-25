@@ -1,16 +1,47 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import bgConfirm from "../../assets/bgr_formXacNhanThanhToan.jpg";
-import bg_right from "../../assets/right_order.png";
+import {
+  Banknote,
+  CircleCheck,
+  CreditCard,
+  Minus,
+  Pencil,
+  Plus,
+  ShoppingBasket,
+  Smartphone,
+  Trash2,
+} from "lucide-react";
+import {
+  updateCartItem,
+} from "../../api/cart";
+
+const formatMoney = (value) => `${Number(value).toLocaleString("vi-VN")}đ`;
+
+const OVERLAY =
+  "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4";
+const DIALOG =
+  "flex max-h-full w-full flex-col overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl";
+const PRIMARY_BUTTON =
+  "h-14 flex-1 cursor-pointer rounded-xl bg-blue-600 text-lg font-bold text-white transition-colors active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60";
+const SECONDARY_BUTTON =
+  "h-14 flex-1 cursor-pointer rounded-xl bg-slate-100 text-lg font-semibold text-slate-700 transition-colors active:bg-slate-200";
+const ICON_BUTTON =
+  "flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors";
+const optionClass = (selected) =>
+  `flex min-h-14 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 px-2 py-2 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+    selected
+      ? "border-blue-600 bg-blue-600 text-white"
+      : "border-slate-200 bg-white text-slate-700 active:bg-slate-100"
+  }`;
 
 export default function Right({
   cart,
   setCart,
   total,
 
-   removeFromCart,     // 👈 thêm
+  removeFromCart,     // 👈 thêm
   increaseQty,        // 👈 thêm
-  decreaseQty,  
+  decreaseQty,
 
   student,
 
@@ -30,175 +61,178 @@ export default function Right({
   setPickupType,
   paymentMethod,
   setPaymentMethod,
+  canPayByWallet = true,
+  walletAvailable = 0,
 }) {
 
   const navigate = useNavigate();
 
+  const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
+
   return (
-    <div className="w-[40%] bg-white rounded-xl m-3 shadow flex flex-col p-4">
+    <div className="flex h-[44%] shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-md lg:h-auto lg:w-[380px] 2xl:w-[460px]">
 
-      <h2 className="font-semibold mb-3">🛒 Giỏ hàng</h2>
+      <h2 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 text-xl font-bold text-slate-900">
+        <ShoppingBasket size={24} className="text-blue-600" aria-hidden="true" />
+        Giỏ hàng
+        {itemCount > 0 && (
+          <span className="ml-auto text-base font-semibold text-slate-600">
+            {itemCount} món
+          </span>
+        )}
+      </h2>
 
-      <div className="relative flex-1 overflow-hidden">
+      {/* LIST */}
+      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+        {cart.length === 0 ? (
+          <div className="flex h-full flex-col items-center justify-center gap-2 py-4 text-center">
+            <ShoppingBasket size={56} className="hidden text-slate-300 lg:block" aria-hidden="true" />
+            <p className="text-lg font-semibold text-slate-700">Chưa có món</p>
+            <p className="text-base text-slate-600">Chạm vào món em thích để thêm vào giỏ</p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-200">
+            {cart.map((item) => (
+              <li key={item.id} className="py-3">
 
-        {/* NỀN TRẮNG */}
-        <div className="absolute inset-0 bg-white" />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-lg font-semibold leading-snug text-slate-900">{item.name}</p>
+                    <p className="text-sm text-slate-600">{formatMoney(item.price)}</p>
+                  </div>
+                  <p className="shrink-0 text-lg font-bold text-blue-700">
+                    {formatMoney(item.price * item.qty)}
+                  </p>
+                </div>
 
-        {/* BG RIGHT */}
-        <div
-          className="absolute inset-0 pointer-events-none z-10"
-          style={{
-            backgroundImage: `url(${bg_right})`,
-            backgroundRepeat: "repeat",
-            backgroundSize: "200px"
-          }}
-        />
+                {item.note && (
+                  <p className="mt-1 break-words text-sm text-amber-800">Ghi chú: {item.note}</p>
+                )}
 
-        {/* CONTENT */}
-        <div className="relative z-20 h-full flex flex-col">
+                {/* NOTE + QTY */}
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Xóa ${item.name}`}
+                    onClick={() => removeFromCart(item)}
+                    className={`${ICON_BUTTON} text-red-600 active:bg-red-100`}
+                  >
+                    <Trash2 size={22} />
+                  </button>
 
-          {/* LIST */}
-          <div className="flex-1 overflow-auto space-y-3 p-2">
-            {cart.length === 0 ? (
-              <p className="text-gray-400 text-center mt-10">
-                Chưa có món
-              </p>
-            ) : (
-              cart.map((item) => (
-                <div key={item.id} className="border border-gray-300 p-3 rounded-xl bg-white">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNoteModal(item);
+                      setNoteValue(item.note || "");
+                    }}
+                    className="flex h-11 cursor-pointer items-center gap-2 rounded-xl px-3 text-base font-medium text-slate-700 transition-colors active:bg-slate-200"
+                  >
+                    <Pencil size={18} aria-hidden="true" />
+                    Ghi chú
+                  </button>
 
-                  {/* HEADER */}
-                  <div className="flex justify-between">
-                    <div>
-                      <p className="font-medium">{item.name}</p>
-                      <p className="text-blue-600 text-sm font-semibold">
-                        {item.price.toLocaleString()}đ
-                      </p>
-                    </div>
-
+                  <div className="ml-auto flex items-center">
                     <button
-                      onClick={() => removeFromCart(item)}
-                      className="text-red-500 cursor-pointer"
+                      type="button"
+                      aria-label={`Bớt ${item.name}`}
+                      onClick={() => decreaseQty(item)}
+                      className={`${ICON_BUTTON} bg-slate-100 text-slate-800 active:bg-slate-300`}
                     >
-                      ✖
+                      <Minus size={22} />
+                    </button>
+                    <span className="w-10 text-center text-xl font-bold">{item.qty}</span>
+                    <button
+                      type="button"
+                      aria-label={`Thêm ${item.name}`}
+                      onClick={() => increaseQty(item)}
+                      className={`${ICON_BUTTON} bg-blue-600 text-white active:bg-blue-800`}
+                    >
+                      <Plus size={22} />
                     </button>
                   </div>
-
-                  {/* NOTE + QTY */}
-                  <div className="flex justify-between mt-2">
-
-                    {/* NOTE */}
-                    <div className="flex items-center gap-2">
-                      <p className="text-xs italic">
-                        {item.note || "Chưa có ghi chú"}
-                      </p>
-
-                      <button
-                        onClick={() => {
-                          setNoteModal(item);
-                          setNoteValue(item.note || "");
-                        }}
-                        className="cursor-pointer"
-                      >
-                        📝
-                      </button>
-                    </div>
-
-                    {/* QTY */}
-                    <div className="flex gap-2">
-                      <button
-                        // onClick={() =>
-                        //   setCart((prev) =>
-                        //     prev.map((p) =>
-                        //       p.id === item.id
-                        //         ? { ...p, qty: Math.max(1, p.qty - 1) }
-                        //         : p
-                        //     )
-                        //   )
-                        // }
-                        onClick={() => decreaseQty(item)}
-                        className="cursor-pointer"
-                      >
-                        -
-                      </button>
-
-                      {item.qty}
-
-                      <button
-                        // onClick={() =>
-                        //   setCart((prev) =>
-                        //     prev.map((p) =>
-                        //       p.id === item.id
-                        //         ? { ...p, qty: p.qty + 1 }
-                        //         : p
-                        //     )
-                        //   )
-                        // }
-                        onClick={() => increaseQty(item)}
-                        className="cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-
-                  </div>
                 </div>
-              ))
-            )}
-          </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
-          {/* TOTAL */}
-          <div className="border-t border-gray-400 p-3 bg-white">
-            <div className="flex justify-between font-bold">
-              <span>Tổng:</span>
-              <span>{total.toLocaleString()}đ</span>
-            </div>
-            <button
-              onClick={handlePayment}
-              className="w-full mt-3 bg-blue-600 text-white py-3 rounded-xl cursor-pointer"
-            >
-              Thanh toán
-            </button>
-
-          </div>
-
+      {/* TOTAL */}
+      <div className="border-t border-slate-200 p-4">
+        <div className="mb-3 flex items-baseline justify-between">
+          <span className="text-lg font-semibold text-slate-700">Tổng cộng</span>
+          <span className="text-2xl font-bold text-slate-900">{formatMoney(total)}</span>
         </div>
+        <button
+          type="button"
+          onClick={handlePayment}
+          disabled={cart.length === 0}
+          className="h-14 w-full cursor-pointer rounded-xl bg-blue-600 text-xl font-bold text-white transition-colors active:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-600"
+        >
+          Thanh toán
+        </button>
       </div>
 
       {noteModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className={OVERLAY}>
 
-          <div className="bg-white rounded-xl p-6 w-[350px]">
-            <h2 className="font-semibold mb-3">Nhập ghi chú</h2>
+          <div className={`${DIALOG} max-w-[440px] p-6`}>
+            <h2 className="text-2xl font-bold">Ghi chú món</h2>
+            <p className="mb-4 text-base text-slate-600">{noteModal.name}</p>
 
             <textarea
               value={noteValue}
               onChange={(e) => setNoteValue(e.target.value)}
-              className="w-full border border-gray-300 rounded p-2 h-24 outline-none"
+              aria-label="Ghi chú món"
+              className="h-28 w-full shrink-0 rounded-xl border border-slate-300 p-3 text-lg outline-none placeholder:text-slate-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
               placeholder="Ví dụ: ít đá, không đường..."
             />
 
-            <div className="flex justify-end gap-2 mt-4">
+            <div className="mt-4 flex gap-3">
               <button
                 onClick={() => setNoteModal(null)}
-                className="px-4 py-2 bg-gray-200 rounded cursor-pointer"
+                className={SECONDARY_BUTTON}
               >
                 Hủy
               </button>
 
               <button
-                onClick={() => {
-                  setCart((prev) =>
-                    prev.map((p) =>
-                      p.id === noteModal.id
-                        ? { ...p, note: noteValue }
-                        : p
-                    )
-                  );
+                onClick={async () => {
 
-                  setNoteModal(null);
+                  try {
+
+                    await updateCartItem(
+                      noteModal.cartItemId,
+                      {
+                        quantity: noteModal.qty,
+                        note: noteValue,
+                      }
+                    );
+
+                    setCart((prev) =>
+                      prev.map((p) =>
+                        p.id === noteModal.id
+                          ? {
+                            ...p,
+                            note: noteValue,
+                          }
+                          : p
+                      )
+                    );
+
+                    setNoteModal(null);
+
+                  } catch (error) {
+
+                    alert(
+                      error?.message ||
+                      "Không cập nhật được ghi chú"
+                    );
+
+                  }
                 }}
-                className="px-4 py-2 bg-blue-600 text-white rounded cursor-pointer"
+                className={PRIMARY_BUTTON}
               >
                 Lưu
               </button>
@@ -209,24 +243,24 @@ export default function Right({
 
       {/* SUCCESS MODAL */}
       {successModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className={OVERLAY}>
 
-          <div className="bg-white rounded-2xl p-6 w-[350px] text-center">
+          <div className={`${DIALOG} max-w-[440px] p-6 text-center`}>
 
-            <h2 className="text-xl font-bold text-green-600 mb-2">
-              🎉 Thanh toán thành công
+            <CircleCheck size={64} className="mx-auto shrink-0 text-green-600" aria-hidden="true" />
+            <h2 className="mt-3 text-2xl font-bold">
+              Đặt món thành công
             </h2>
             {/* 👉 THÊM TÊN HỌC SINH */}
-            <p className="text-gray-700 font-medium mb-2">
+            <p className="mt-1 text-lg text-slate-600">
               Học sinh: {student?.name || "Không xác định"}
             </p>
 
-            <p className="text-gray-600 mb-4">
-              Số thứ tự của bạn
-            </p>
-
-            <div className="text-4xl font-bold text-blue-600 mb-6">
-              #{successModal}
+            <div className="my-5 rounded-2xl bg-blue-50 px-4 py-5">
+              <p className="text-lg font-semibold text-slate-700">Số thứ tự của em</p>
+              <p className="break-words text-7xl font-bold leading-tight text-blue-700">
+                #{successModal}
+              </p>
             </div>
 
             <button
@@ -234,7 +268,7 @@ export default function Right({
                 setSuccessModal(null);
                 navigate("/");
               }}
-              className="w-full bg-blue-600 text-white py-3 rounded-xl"
+              className={`${PRIMARY_BUTTON} flex-none`}
             >
               OK
             </button>
@@ -244,104 +278,94 @@ export default function Right({
 
       {/* confirm modal */}
       {confirmModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className={OVERLAY}>
 
-          <div
-            className="rounded-2xl w-[400px] bg-cover bg-center"
-            style={{ backgroundImage: `url(${bgConfirm})` }}
-          >
+          <div className={`${DIALOG} max-w-[520px]`}>
 
-            {/* lớp phủ */}
-            <div className=" rounded-2xl p-6">
+            <div className="px-6 pt-6">
+              <h2 className="text-2xl font-bold">Xác nhận đơn hàng</h2>
+              {student?.name && (
+                <p className="text-base text-slate-600">
+                  Học sinh: <span className="font-semibold text-slate-900">{student.name}</span>
+                </p>
+              )}
+            </div>
 
-              <h2 className="text-lg font-bold mb-3">
-                🧾 Xác nhận đơn hàng
-              </h2>
-
-              <p className="text-sm text-gray-600 mb-3">
-                👤 Học sinh: <span className="font-semibold">{student?.name}</span>
-              </p>
+            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
 
               {/* LIST */}
-              <div className="max-h-60 overflow-auto space-y-2 mb-4">
+              <ul className="space-y-2 rounded-2xl bg-slate-50 p-4">
                 {cart.map((item) => (
-                  <div key={item.id} className="text-sm pb-1">
-
-                    <div className="flex justify-between">
-                      <span>{item.name} x{item.qty}</span>
-                      <span>{(item.price * item.qty).toLocaleString()}đ</span>
+                  <li key={item.id} className="text-base">
+                    <div className="flex justify-between gap-3">
+                      <span>
+                        <span className="font-bold text-blue-700">{item.qty}×</span> {item.name}
+                      </span>
+                      <span className="shrink-0 font-semibold">{formatMoney(item.price * item.qty)}</span>
                     </div>
 
                     {item.note && (
-                      <div className="text-xs text-orange-500 italic mt-1">
-                        📝 {item.note}
-                      </div>
+                      <p className="break-words text-sm text-amber-800">Ghi chú: {item.note}</p>
                     )}
+                  </li>
+                ))}
+              </ul>
 
-                  </div>
+              {/* PICKUP */}
+              <p className="mb-2 mt-5 text-lg font-bold">Khi nào em lấy món?</p>
+              <div className="grid grid-cols-3 gap-2">
+                {["Lấy liền", "Ra chơi lấy", "Ra về lấy"].map((type) => (
+                  <button
+                    key={type}
+                    aria-pressed={pickupType === type}
+                    onClick={() => setPickupType(type)}
+                    className={optionClass(pickupType === type)}
+                  >
+                    {type}
+                  </button>
                 ))}
               </div>
 
-              {/* TOTAL */}
-              <div className="flex justify-between font-bold mb-4 border-t border-gray-300 pt-3">
-                <span>Tổng:</span>
-                <span className="text-blue-600">
-                  {total.toLocaleString()}đ
-                </span>
-              </div>
-
-              {/* PICKUP */}
-              <div className="mb-4">
-                <p className="font-semibold mb-2">📦 Hình thức nhận</p>
-
-                <div className="flex gap-2 flex-wrap text-sm">
-                  {["Lấy liền", "Ra chơi lấy", "Ra về lấy"].map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => setPickupType(type)}
-                      className={`px-3 py-1 rounded-lg border border-gray-300 ${pickupType === type
-                          ? "bg-blue-600 text-white"
-                          : "bg-gray-100"
-                        }`}
-                    >
-                      {type}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
               {/* PAYMENT */}
-              <div className="mb-4">
-                <p className="font-semibold mb-2">💳 Thanh toán</p>
-
-                <div className="flex gap-2">
+              <p className="mb-2 mt-5 text-lg font-bold">Thanh toán bằng</p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { key: "card", label: "Quẹt thẻ", icon: <CreditCard size={24} aria-hidden="true" />, disabled: !canPayByWallet },
+                  { key: "momo", label: "MoMo", icon: <Smartphone size={24} aria-hidden="true" /> },
+                  { key: "cash", label: "Tiền mặt", icon: <Banknote size={24} aria-hidden="true" /> },
+                ].map(({ key, label, icon, disabled }) => (
                   <button
-                    onClick={() => setPaymentMethod("card")}
-                    className={`px-3 py-1 rounded-lg border border-gray-300 text-sm ${paymentMethod === "card"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100"
-                      }`}
+                    key={key}
+                    disabled={disabled}
+                    aria-pressed={paymentMethod === key}
+                    onClick={() => setPaymentMethod(key)}
+                    className={optionClass(paymentMethod === key)}
                   >
-                    Quẹt thẻ
+                    {icon}
+                    {label}
                   </button>
+                ))}
+              </div>
 
-                  <button
-                    onClick={() => setPaymentMethod("cash")}
-                    className={`px-3 py-1 rounded-lg border border-gray-300 text-sm ${paymentMethod === "cash"
-                        ? "bg-blue-600 text-white"
-                        : "bg-gray-100"
-                      }`}
-                  >
-                    Tiền mặt
-                  </button>
-                </div>
+              {!canPayByWallet && (
+                <p className="mt-2 text-base font-medium text-red-600">
+                  Số dư ví ({formatMoney(walletAvailable)}) không đủ để thanh toán đơn này. Vui lòng chọn MoMo hoặc tiền mặt.
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-slate-200 px-6 py-4">
+              {/* TOTAL */}
+              <div className="mb-3 flex items-baseline justify-between">
+                <span className="text-lg font-semibold text-slate-700">Tổng cộng</span>
+                <span className="text-2xl font-bold text-blue-700">{formatMoney(total)}</span>
               </div>
 
               {/* BUTTON */}
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button
                   onClick={() => setConfirmModal(false)}
-                  className="flex-1 bg-gray-200 py-2 rounded text-sm"
+                  className={SECONDARY_BUTTON}
                 >
                   Hủy
                 </button>
@@ -349,12 +373,11 @@ export default function Right({
                 <button
                   onClick={handleConfirmPayment}
                   disabled={isSubmitting}
-                  className="flex-1 bg-blue-600 text-white py-2 rounded text-sm disabled:opacity-60"
+                  className={PRIMARY_BUTTON}
                 >
                   {isSubmitting ? "Đang xử lý..." : "Xác nhận"}
                 </button>
               </div>
-
             </div>
           </div>
         </div>

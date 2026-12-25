@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 git pull
-npm install
-npm run build -- --mode production
-
-sudo systemctl reload nginx
+if [ -f package-lock.json ]; then
+  pnpm import && pnpm install --frozen-lockfile --allow-build=esbuild --allow-build=canvas --config.strict-dep-builds=false
+else
+  pnpm install --allow-build=esbuild --allow-build=canvas --config.strict-dep-builds=false
+fi
+npm run build
