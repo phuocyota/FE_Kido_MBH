@@ -6,63 +6,13 @@ import bg from "../../assets/anh-can-tin-so-2.webp";
 import logo from "../../assets/kido.webp";
 
 import QRVerify from "../../components/FaceId/QRVerify";
-import { loginByCard, loginStudent } from "../../api/auth";
+import PortalLoginForm from "../../components/PortalLoginForm";
+import { loginByCard } from "../../api/auth";
 import { saveAuthSession } from "../../api/session";
 
 export default function Welcome() {
   const navigate = useNavigate();
   const [tab, setTab] = useState("card");
-  const [account, setAccount] = useState({ username: "", password: "" });
-  const [accountLoading, setAccountLoading] = useState(false);
-  const [accountError, setAccountError] = useState("");
-
-  const handleAccountLogin = async (e) => {
-    e.preventDefault();
-
-    if (!account.username.trim() || !account.password) {
-      setAccountError("Vui lòng nhập tài khoản và mật khẩu");
-      return;
-    }
-
-    if (accountLoading) return;
-
-    try {
-      setAccountLoading(true);
-      setAccountError("");
-
-      const authData = await loginStudent({
-        username: account.username,
-        password: account.password,
-      });
-
-      saveAuthSession(authData);
-
-      const student = {
-        id: authData.userId,
-        cardId: authData.cardId,
-        userType: authData.userType,
-        name: authData.studentFullName || authData.fullName,
-        avatar: authData.avatar,
-        school: authData.school,
-        class: authData.class,
-        balance: authData.walletBalance,
-        debtLimit: authData.debtLimit,
-      };
-
-      localStorage.setItem("student", JSON.stringify(student));
-
-      navigate("/order", {
-        state: {
-          type: "student",
-          student,
-        },
-      });
-    } catch (error) {
-      setAccountError(error?.message || "Tài khoản hoặc mật khẩu không đúng");
-    } finally {
-      setAccountLoading(false);
-    }
-  };
   const scanInFlightRef = useRef(false);
   const qrInFlightRef = useRef(false);
   const scanBufferRef = useRef([]);
@@ -234,7 +184,7 @@ export default function Welcome() {
           className="mx-auto h-24 w-24 rounded-2xl object-cover"
         />
         <h1 className="mt-4 text-3xl font-bold">Chào em!</h1>
-        <p className="mt-1 text-lg text-slate-600">Chọn cách đăng nhập để đặt món</p>
+        <p className="mt-1 text-lg text-slate-600">Chọn cách đăng nhập</p>
 
         {/* TAB */}
         <div className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
@@ -280,52 +230,7 @@ export default function Welcome() {
           </div>
         )}
 
-        {tab === "account" && (
-          <form
-            onSubmit={handleAccountLogin}
-            className="mt-4 space-y-4 text-left"
-          >
-            <label className="block">
-              <span className="mb-1 block font-semibold text-slate-700">Tài khoản</span>
-              <input
-                type="text"
-                autoComplete="username"
-                value={account.username}
-                onChange={(e) =>
-                  setAccount((prev) => ({ ...prev, username: e.target.value }))
-                }
-                className="h-14 w-full rounded-xl border border-slate-300 px-4 text-lg outline-none placeholder:text-slate-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
-                placeholder="Email hoặc mã học sinh"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1 block font-semibold text-slate-700">Mật khẩu</span>
-              <input
-                type="password"
-                autoComplete="current-password"
-                value={account.password}
-                onChange={(e) =>
-                  setAccount((prev) => ({ ...prev, password: e.target.value }))
-                }
-                className="h-14 w-full rounded-xl border border-slate-300 px-4 text-lg outline-none placeholder:text-slate-500 focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
-                placeholder="Nhập mật khẩu"
-              />
-            </label>
-
-            {accountError && (
-              <p role="alert" className="font-medium text-red-600">{accountError}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={accountLoading}
-              className="h-14 w-full cursor-pointer rounded-xl bg-blue-600 text-lg font-bold text-white transition-colors active:bg-blue-800 disabled:opacity-60"
-            >
-              {accountLoading ? "Đang đăng nhập..." : "Đăng nhập"}
-            </button>
-          </form>
-        )}
+        {tab === "account" && <PortalLoginForm embedded />}
 
         {/* Face ID disabled: QR-only flow */}
         {/* {tab === "face" && (

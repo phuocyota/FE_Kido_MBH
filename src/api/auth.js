@@ -47,8 +47,6 @@ export const loginByCard = async (cardId) => {
     }),
   });
 
-  console.log("LOGIN BY CARD RESPONSE:", response);
-
   const authData = unwrapAuthResponse(response);
 
   if (!authData?.accessToken) {
