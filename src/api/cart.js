@@ -121,3 +121,8 @@ export const completeCart = async ({
       note,
     }),
   });
+
+export const getOrderAutoDebit = async (orderId, signal) => {
+  const response = await apiRequest(API.AUTO_DEBIT.ORDER(orderId), { signal });
+  return response?.success === false ? null : unwrap(response);
+};
