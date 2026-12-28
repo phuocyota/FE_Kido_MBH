@@ -4,6 +4,7 @@ import { Toaster } from "react-hot-toast";
 
 import Home from "./pages/Student/Order";
 import Login from "./pages/Admin/Login";
+import PortalLogin from "./pages/Login";
 import Welcome from "./pages/Student/Welcome";
 import Kitchen from "./pages/Staff/Kitchen";
 import PickupDisplay from "./pages/Staff/PickupDisplay";
@@ -23,6 +24,8 @@ const App = () => {
       <Toaster position="top-right" />
 
       <Routes>
+
+        <Route path={"/login"} element={<PortalLogin />} />
 
         {/* STUDENT */}
         <Route path={"/"} element={<Welcome />} />
