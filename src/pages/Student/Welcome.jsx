@@ -172,7 +172,7 @@ export default function Welcome() {
 
   return (
     <div
-      className="relative flex h-dvh w-full overflow-y-auto bg-cover bg-center p-4"
+      className="safe-page relative flex h-dvh w-full overflow-y-auto bg-cover bg-center"
       style={{
         backgroundImage: `linear-gradient(rgba(23, 37, 84, 0.35), rgba(23, 37, 84, 0.35)), url(${bg})`,
       }}

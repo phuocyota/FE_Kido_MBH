@@ -13,7 +13,7 @@ export default function PickupBoard({ orders, error }) {
 
   return (
     <div className="flex h-dvh flex-col bg-blue-50 text-slate-900">
-      <header className="flex shrink-0 items-center gap-5 bg-blue-700 px-6 py-3 text-white">
+      <header className="safe-header pickup-header flex shrink-0 items-center gap-5 bg-blue-700 text-white">
         <img src={logo} alt="Kido" className="h-16 w-16 rounded-xl object-cover" />
         <h1 className="text-3xl font-bold xl:text-5xl">Mời các em đến lấy món</h1>
         {error && (
@@ -24,11 +24,11 @@ export default function PickupBoard({ orders, error }) {
       </header>
 
       {sorted.length === 0 ? (
-        <p className="m-auto px-6 text-center text-3xl font-semibold text-slate-600 xl:text-5xl">
+        <p className="safe-pickup-empty m-auto text-center text-3xl font-semibold text-slate-600 xl:text-5xl">
           Chưa có món nào xong, các em chờ chút nhé
         </p>
       ) : (
-        <ul className="grid min-h-0 flex-1 grid-cols-2 grid-rows-6 gap-4 p-4 lg:grid-cols-4 lg:grid-rows-3">
+        <ul className="safe-body pickup-grid grid min-h-0 flex-1 grid-cols-2 grid-rows-6 gap-4 p-4 lg:grid-cols-4 lg:grid-rows-3">
           {sorted.slice(0, MAX_ORDERS).map((order, index) => (
             <li
               key={order.orderKey}
@@ -55,7 +55,7 @@ export default function PickupBoard({ orders, error }) {
       )}
 
       {hiddenCount > 0 && (
-        <p className="shrink-0 pb-4 text-center text-2xl font-semibold text-slate-700">
+        <p className="safe-body shrink-0 pb-4 text-center text-2xl font-semibold text-slate-700">
           Còn {hiddenCount} đơn khác đang chờ lấy
         </p>
       )}

@@ -75,7 +75,7 @@ export default function Left({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-white shadow-md">
 
-      <div className="flex flex-col gap-3 border-b border-slate-200 p-3 md:flex-row md:items-center">
+      <div className="order-filters flex flex-col gap-3 border-b border-slate-200 p-3 md:flex-row md:items-center">
 
         {/* CATEGORY */}
         <div className="flex min-w-0 flex-1 items-center gap-2">

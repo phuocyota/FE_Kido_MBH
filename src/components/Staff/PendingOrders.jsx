@@ -1,31 +1,10 @@
+import React from "react";
 import OrderColumnHeader from "./OrderColumnHeader";
-import React, { useEffect, useState } from "react";
+import OrderCountdown from "./OrderCountdown";
 import bgXanhDuong from "../../assets/bg_XanhDuong.webp";
 
 export default function PendingOrders({ orders, onSelect, onDone }) {
   function OrderCard({ order }) {
-    const [timeLeft, setTimeLeft] = useState(0);
-
-    useEffect(() => {
-      const interval = setInterval(() => {
-        const now = Date.now();
-        const createdTime = order.createdAt || Date.now();
-        const diff = 15 * 60 * 1000 - (now - createdTime);
-        setTimeLeft(diff > 0 ? diff : 0);
-      }, 1000);
-
-      return () => clearInterval(interval);
-    }, [order.createdAt]);
-
-    const formatTime = (ms) => {
-      const totalSec = Math.floor(ms / 1000);
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${m}:${s.toString().padStart(2, "0")}`;
-    };
-
-    const isUrgent = timeLeft < 5 * 60 * 1000;
-
     return (
       <div
         onClick={() => onSelect(order)}
@@ -40,9 +19,7 @@ export default function PendingOrders({ orders, onSelect, onDone }) {
               <span className="text-lg">👤</span>
               {order.studentName || "Không tên"}
             </p>
-            <p className={`text-[11px] font-bold mt-1 flex items-center gap-1 w-fit px-1.5 py-0.5 rounded ${isUrgent ? 'bg-red-50 text-red-500' : 'bg-blue-50 text-blue-500'}`}>
-              <span>⏱</span> {formatTime(timeLeft)}
-            </p>
+            <OrderCountdown createdAt={order.createdAt} />
           </div>
           <span className="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-md shadow-sm">
             #{order.id}

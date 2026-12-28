@@ -18,7 +18,7 @@ export default function Header({ student, amount }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   return (
-    <div className="shrink-0 bg-blue-700 text-white flex items-center justify-between overflow-hidden">
+    <div className="safe-header shrink-0 bg-blue-700 text-white flex items-center justify-between overflow-hidden">
 
       {/* LEFT: Banner chạy */}
       <div className="hidden flex-1 overflow-hidden relative h-[70px] lg:block">

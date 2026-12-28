@@ -1,4 +1,5 @@
 import React from "react";
+import { LogOut, Monitor } from "lucide-react";
 import { Link } from "react-router-dom";
 import header1 from "../../assets/header1.png";
 import header2 from "../../assets/header2.png";
@@ -11,10 +12,10 @@ export default function StaffHeader({
   onLogout,
 }) {
   return (
-    <div className="h-[70px] shrink-0 bg-blue-700 text-white flex items-center justify-between overflow-hidden">
+    <div className="safe-header staff-header h-[70px] shrink-0 bg-blue-700 text-white flex items-center justify-between overflow-hidden">
 
       {/* Banner */}
-      <div className="flex-1 overflow-hidden relative h-[70px]">
+      <div className="max-md:hidden flex-1 overflow-hidden relative h-[70px]">
         <div className="flex animate-marquee whitespace-nowrap">
           <img src={header1} className="h-[70px] object-cover" />
           <img src={header2} className="h-[70px] object-cover" />
@@ -28,20 +29,20 @@ export default function StaffHeader({
       </div>
 
       {/* Nhân viên */}
-      <div className="flex items-center gap-3 px-4 bg-blue-700 z-10">
+      <div className="max-md:w-full max-md:gap-2 max-md:px-3 flex items-center gap-3 px-4 bg-blue-700 z-10">
 
         <img
           src={avatar || "https://i.pravatar.cc/150"}
           alt=""
-          className="w-10 h-10 rounded-full border-2 border-white object-cover"
+          className="max-md:size-8 w-10 h-10 rounded-full border-2 border-white object-cover"
         />
 
-        <div className="text-sm">
-          <p className="font-semibold">
+        <div className="max-md:min-w-0 max-md:flex-1 text-sm">
+          <p className="max-md:truncate max-md:text-base font-semibold">
             {fullName || "Nhân viên"}
           </p>
 
-          <p className="text-yellow-300 font-bold">
+          <p className="max-md:hidden text-yellow-300 font-bold">
             Nhân viên căn tin
           </p>
         </div>
@@ -49,16 +50,20 @@ export default function StaffHeader({
         <Link
           to="/pickup"
           target="_blank"
-          className="ml-2 bg-white text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-xl text-sm font-semibold"
+          aria-label="Màn hình gọi số"
+          className="staff-action ml-2 bg-white text-blue-700 hover:bg-blue-50 px-4 py-2 rounded-xl text-sm font-semibold"
         >
-          Màn hình gọi số
+          <Monitor className="md:hidden" size={21} aria-hidden />
+          <span className="max-md:hidden">Màn hình gọi số</span>
         </Link>
 
         <button
           onClick={onLogout}
-          className="ml-2 bg-red-500 hover:bg-red-600 px-4 py-2 rounded-xl text-sm font-semibold"
+          aria-label="Đăng xuất"
+          className="staff-action ml-2 bg-red-500 hover:bg-red-600 px-4 py-2 rounded-xl text-sm font-semibold"
         >
-          Đăng xuất
+          <LogOut className="md:hidden" size={21} aria-hidden />
+          <span className="max-md:hidden">Đăng xuất</span>
         </button>
 
       </div>

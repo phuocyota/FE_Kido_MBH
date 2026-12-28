@@ -11,7 +11,7 @@ const PAGES = [
 
 export default function ReviewIndex() {
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
+    <div className="safe-page [--page-y:2rem] min-h-dvh bg-gray-100">
       <div className="max-w-xl mx-auto bg-white rounded-2xl shadow p-6">
         <h1 className="text-2xl font-bold mb-1">Review giao diện</h1>
         <p className="text-sm text-gray-500 mb-6">

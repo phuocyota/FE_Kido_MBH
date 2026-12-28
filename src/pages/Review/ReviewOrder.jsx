@@ -72,7 +72,7 @@ export default function ReviewOrder() {
     >
       <Header student={student} />
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
+      <div className="safe-body order-body flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
         <Left
           categories={categories}
           activeCategory={activeCategory}

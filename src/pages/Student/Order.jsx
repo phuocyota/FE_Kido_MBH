@@ -455,7 +455,7 @@ const filteredProducts =
   };
 
 
-  if (!student && !amount) return <div className="p-6 text-lg text-slate-600">Đang tải...</div>;
+  if (!student && !amount) return <div className="safe-page [--page-y:1.5rem] text-lg text-slate-600">Đang tải...</div>;
 
   return (
     // <div className="h-screen flex flex-col">
@@ -472,7 +472,7 @@ const filteredProducts =
       />
 
 
-      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
+      <div className="safe-body order-body flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
 
         <Left
           categories={categories}

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState, useRef } from "react";
+import React, { useCallback, useEffect, useState, useRef, useSyncExternalStore } from "react";
+import MobileOrders from "../../components/Staff/MobileOrders";
 import CashOrders from "../../components/Staff/CashOrders";
 import PendingOrders from "../../components/Staff/PendingOrders";
 import DoneOrders from "../../components/Staff/DoneOrders";
@@ -15,9 +16,6 @@ export default function Kitchen() {
   const navigate = useNavigate();
   const [orders, setOrders] = useState([]);
   const [confirmModal, setConfirmModal] = useState(null);
-  const [cashInput, setCashInput] = React.useState("");
-  const [cancelModal, setCancelModal] = useState(null);
-  const [cancelReason, setCancelReason] = useState("");
   const [loadError, setLoadError] = useState("");
 
   const bufferRef = useRef("");
@@ -222,7 +220,7 @@ useEffect(() => {
 
   return (
     <div
-  className="h-screen flex flex-col bg-cover bg-center"
+  className="h-dvh flex flex-col bg-cover bg-center"
   style={{ backgroundImage: `url(${bgCantin})` }}
 >
 <StaffHeader
@@ -233,50 +231,77 @@ useEffect(() => {
 
       {/* 3 CỘT */}
       {loadError && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow">
+        <div className="safe-error fixed top-3 left-1/2 -translate-x-1/2 z-50 rounded bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow">
           {loadError}
         </div>
       )}
 
-      <div className="flex flex-1 min-h-0 overflow-hidden"> 
+      <KitchenContent
+        orders={orders}
+        confirmModal={confirmModal}
+        setConfirmModal={setConfirmModal}
+        updateOrder={updateOrder}
+      />
+    </div>
+  );
+}
 
-      <CashOrders
-        orders={orders.filter(o => o.status === "cash")}
-        onSelect={setConfirmModal}
-        onPaid={(order) => updateOrder(order, "pending")}
-      />
-      <PendingOrders
-        orders={orders.filter(o => o.status === "pending")}
-        onSelect={setConfirmModal}
-        onDone={(order) => updateOrder(order, "done")}
-      />
+const mobileQuery = window.matchMedia("(width < 768px)");
+function subscribe(listener) {
+  mobileQuery.addEventListener("change", listener);
+  return () => mobileQuery.removeEventListener("change", listener);
+}
 
-      {/* <DoneOrders
-        orders={orders.filter(o => o.status === "done")}
-        onSelect={setConfirmModal}
-      /> */}
-      <DoneOrders
-        orders={orders.filter(o => o.status === "done")}
-        onPickup={(order) => updateOrder(order, "remove")}
-        onSelect={setConfirmModal}
-      />
-      </div>
+function canCancel(order) {
+  return (order.status === "cash" || order.status === "pending") &&
+    Date.now() - order.createdAt <= 15 * 60 * 1000;
+}
+
+export function KitchenContent({ orders, confirmModal, setConfirmModal, updateOrder }) {
+  const mobile = useSyncExternalStore(subscribe, () => mobileQuery.matches);
+  const [cashInput, setCashInput] = useState("");
+  const [cancelModal, setCancelModal] = useState(null);
+  const [cancelReason, setCancelReason] = useState("");
+  const groups = {
+    cash: orders.filter(o => o.status === "cash"),
+    pending: orders.filter(o => o.status === "pending"),
+    done: orders.filter(o => o.status === "done"),
+  };
+  const onPaid = order => updateOrder(order, "pending");
+  const onDone = order => updateOrder(order, "done");
+  const onPickup = order => updateOrder(order, "remove");
+
+  return (
+    <>
+      {mobile ? (
+        <MobileOrders groups={groups} onSelect={setConfirmModal} onDone={onDone} onPickup={onPickup} />
+      ) : (
+        <div className="safe-body kitchen-columns flex flex-1 min-h-0 overflow-hidden">
+          <CashOrders orders={groups.cash} onSelect={setConfirmModal} onPaid={onPaid} />
+          <PendingOrders orders={groups.pending} onSelect={setConfirmModal} onDone={onDone} />
+          <DoneOrders orders={groups.done} onSelect={setConfirmModal} onPickup={onPickup} />
+        </div>
+      )}
 
       {/* ================= MODAL ================= */}
       {confirmModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div inert={!!cancelModal} className="safe-overlay kitchen-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-          <div className="bg-white rounded-2xl p-6 w-[420px] relative shadow-lg">
+          <div role="dialog" aria-modal="true" aria-labelledby="order-title" className="bg-white rounded-2xl p-6 w-[420px] relative shadow-lg">
 
             {/* CLOSE */}
             <button
-              onClick={() => setConfirmModal(null)}
+              onClick={() => {
+                setConfirmModal(null);
+                if (mobile) setCashInput("");
+              }}
+              aria-label="Đóng"
               className="absolute top-3 right-3 text-gray-400 hover:text-black"
             >
               ✖
             </button>
 
-            <h2 className="text-xl font-bold mb-3">
+            <h2 id="order-title" className="text-xl font-bold mb-3">
               🧾 Thông tin đơn hàng
             </h2>
 
@@ -296,11 +321,11 @@ useEffect(() => {
               <div key={item.id} className="text-sm mb-1">
                 <div className="flex justify-between">
                   <span>{item.name} x{item.qty}</span>
-                  <span>{(item.price * item.qty).toLocaleString()}đ</span>
+                  <span className="max-md:shrink-0">{(item.price * item.qty).toLocaleString()}đ</span>
                 </div>
 
                 {item.note && (
-                  <div className="text-xs text-orange-500 italic">
+                  <div className="max-md:text-sm max-md:text-orange-800 text-xs text-orange-500 italic">
                     📝 {item.note}
                   </div>
                 )}
@@ -312,25 +337,25 @@ useEffect(() => {
               <span className="font-semibold">Thanh toán: </span>
 
               {confirmModal.paymentMethod === "card" && (
-                <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   💳 Quẹt thẻ
                 </span>
               )}
 
               {confirmModal.paymentMethod === "cash" && (
-                <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   💵 Tiền mặt
                 </span>
               )}
 
               {confirmModal.paymentMethod === "momo" && (
-                <span className="bg-pink-100 text-pink-600 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-pink-100 text-pink-600 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   📱 MoMo
                 </span>
               )}
 
               {confirmModal.paymentMethod === "unknown" && (
-                <span className="bg-gray-200 text-gray-600 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-gray-200 text-gray-600 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   Không rõ
                 </span>
               )}
@@ -341,19 +366,19 @@ useEffect(() => {
               <span className="font-semibold">Nhận món: </span>
 
               {confirmModal.pickupType === "Lấy liền" && (
-                <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-blue-100 text-blue-600 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   Lấy liền
                 </span>
               )}
 
               {confirmModal.pickupType === "Ra chơi lấy" && (
-                <span className="bg-purple-100 text-purple-600 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-purple-100 text-purple-600 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   Ra chơi lấy
                 </span>
               )}
 
               {confirmModal.pickupType === "Ra về lấy" && (
-                <span className="bg-gray-200 text-gray-700 px-2 py-1 rounded ml-2 text-xs">
+                <span className="bg-gray-200 text-gray-700 px-2 py-1 rounded ml-2 text-xs max-md:text-sm">
                   Ra về lấy
                 </span>
               )}
@@ -370,91 +395,83 @@ useEffect(() => {
             </div>
 
             {/* BUTTON */}
-            <div className="mt-4 grid gap-2">
+            <div className="mt-4 grid gap-2 max-md:contents">
 
-              {(confirmModal.status === "cash" || confirmModal.status === "pending") &&
-                Date.now() - confirmModal.createdAt <= 15 * 60 * 1000 && (
-                  <button
-                    onClick={() => {
-                      if (confirmModal.status === "pending") {
-                        setCancelModal(confirmModal);
-                      }
-                      else if (confirmModal.status === "cash") {
-                        setCancelModal(confirmModal);
-                      }
-                      else {
-                        handleCancel(confirmModal);
-                      }
-                    }}
-                    className="bg-red-300 text-white py-2 rounded font-semibold"
-                  >
-                    ❌ Hủy đơn
-                  </button>
-                )}
+              {canCancel(confirmModal) && (
+                <button
+                  onClick={() => setCancelModal(confirmModal)}
+                  className="max-md:block max-md:ml-auto max-md:my-2 max-md:bg-transparent max-md:text-red-700 max-md:px-2 bg-red-300 text-white py-2 rounded font-semibold"
+                >
+                  {!mobile && "❌ "}Hủy đơn
+                </button>
+              )}
 
               {/* 💵 CHỜ THANH TOÁN */}
               {confirmModal.status === "cash" && (
-                <div className="space-y-2">
+                <>
+                  <div className="space-y-2 max-md:mt-2">
 
-                  {/* 💵 INPUT */}
-                  <input
-                    type="number"
-                    placeholder="Nhập tiền khách đưa..."
-                    value={cashInput}
-                    onChange={(e) => setCashInput(e.target.value)}
-                    className="w-full px-3 py-2 border rounded"
-                  />
+                    {/* 💵 INPUT */}
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      aria-label="Tiền khách đưa"
+                      placeholder="Nhập tiền khách đưa..."
+                      value={cashInput}
+                      onChange={(e) => setCashInput(e.target.value)}
+                      className="w-full px-3 py-2 border rounded"
+                    />
 
-                  {/* ⚡ MỆNH GIÁ NHANH */}
-                  <div className="grid grid-cols-3 gap-2">
-                    {[10000, 20000, 30000, 40000, 50000, "full"].map(v => (
-                      <button
-                        key={v}
-                        onClick={() => {
-                          if (v === "full") {
-                            setCashInput(confirmModal.total); // 💥 nhận đủ
-                          } else {
-                            setCashInput(v);
-                          }
-                        }}
-                        className="bg-gray-100 py-2 rounded text-sm hover:bg-gray-200"
-                      >
-                        {v === "full" ? "Nhận đủ" : `${v.toLocaleString()}đ`}
-                      </button>
+                    {/* ⚡ MỆNH GIÁ NHANH */}
+                    <div className="grid grid-cols-3 gap-2">
+                      {[10000, 20000, 30000, 40000, 50000, "full"].map(v => (
+                        <button
+                          key={v}
+                          onClick={() => {
+                            if (v === "full") {
+                              setCashInput(confirmModal.total); // 💥 nhận đủ
+                            } else {
+                              setCashInput(v);
+                            }
+                          }}
+                          className="bg-gray-100 py-2 rounded text-sm hover:bg-gray-200"
+                        >
+                          {v === "full" ? "Nhận đủ" : `${v.toLocaleString()}đ`}
+                        </button>
 
-                    ))}
+                      ))}
+                    </div>
+
+                    {/* 💰 TIỀN THỐI */}
+                    <div className="text-sm">
+                      <span className="text-gray-600">Tiền thối lại: </span>
+                      <span className="font-bold text-green-600 ml-2">
+                        {cashInput
+                          ? Math.max(0, Number(cashInput) - confirmModal.total).toLocaleString()
+                          : 0}đ
+                      </span>
+                    </div>
                   </div>
-
-                  {/* 💰 TIỀN THỐI */}
-                  <div className="text-sm">
-                    <span className="text-gray-600">Tiền thối lại: </span>
-                    <span className="font-bold text-green-600 ml-2">
-                      {cashInput
-                        ? Math.max(0, Number(cashInput) - confirmModal.total).toLocaleString()
-                        : 0}đ
-                    </span>
+                  <div className="max-md:mt-3 sheet-actions">
+                    <button
+                      onClick={() => {
+                        updateOrder(confirmModal, "pending", { amount: Number(cashInput) });
+                        setCashInput("");
+                      }}
+                      disabled={Number(cashInput) < confirmModal.total}
+                      className={`w-full py-2 rounded font-semibold text-white ${Number(cashInput) < confirmModal.total
+                        ? "bg-gray-400"
+                        : "bg-yellow-500 max-md:bg-orange-700"
+                        }`}
+                    >
+                      Xác nhận đã thanh toán
+                    </button>
                   </div>
-
-                  {/* BUTTON */}
-                  <button
-                    onClick={() => {
-                      updateOrder(confirmModal, "pending", { amount: Number(cashInput) });
-                      setCashInput("");
-                    }}
-                    disabled={Number(cashInput) < confirmModal.total}
-                    className={`w-full py-2 rounded font-semibold text-white ${Number(cashInput) < confirmModal.total
-                      ? "bg-gray-400"
-                      : "bg-yellow-500"
-                      }`}
-                  >
-                    Xác nhận đã thanh toán
-                  </button>
-
-                </div>
+                </>
               )}
               {/* 🍳 CHỜ CHẾ BIẾN */}
               {confirmModal.status === "pending" && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="max-md:mt-3 sheet-actions grid grid-cols-2 gap-2">
 
                   <button
                     onClick={() => updateOrder(confirmModal, "done")}
@@ -477,7 +494,7 @@ useEffect(() => {
               {confirmModal.status === "done" && (
                 <button
                   onClick={() => updateOrder(confirmModal, "remove")}
-                  className="w-full bg-green-600 text-white py-2 rounded font-semibold"
+                  className="max-md:mt-3 sheet-actions w-full bg-green-600 text-white py-2 rounded font-semibold"
                 >
                   Đã nhận món
                 </button>
@@ -491,9 +508,9 @@ useEffect(() => {
 
       {/* ================= HỦY ĐƠN MODAL ================= */}
       {cancelModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="safe-overlay kitchen-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-          <div className="bg-white rounded-2xl p-5 w-[380px] relative">
+          <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" className="bg-white rounded-2xl p-5 w-[380px] relative">
 
             {/* ❌ NÚT X */}
             <button
@@ -501,17 +518,19 @@ useEffect(() => {
                 setCancelModal(null);
                 setCancelReason("");
               }}
+              aria-label="Đóng"
               className="absolute top-3 right-3 text-gray-400 hover:text-black text-lg"
             >
               ✖
             </button>
 
-            <h2 className="text-lg font-bold mb-3">
+            <h2 id="cancel-title" className="text-lg font-bold mb-3">
               Lý do hủy đơn
             </h2>
 
             {/* INPUT */}
             <textarea
+              aria-label="Lý do hủy đơn"
               placeholder="Nhập lý do..."
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
@@ -537,7 +556,7 @@ useEffect(() => {
             </div>
 
             {/* BUTTON */}
-            <div className="flex gap-2">
+            <div className="max-md:mt-3 sheet-actions flex gap-2">
               <button
                 onClick={() => {
                   setCancelModal(null);
@@ -552,11 +571,11 @@ useEffect(() => {
                 onClick={() => {
                   updateOrder(cancelModal, "cancel", {
                     reason: cancelReason
-
                   });
 
                   setCancelModal(null);
                   setCancelReason("");
+                  if (mobile) setCashInput("");
                 }}
 
                 className="flex-1 bg-red-500 text-white py-2 rounded"
@@ -569,6 +588,6 @@ useEffect(() => {
         </div>
       )}
 
-    </div>
+    </>
   );
-} 
+}

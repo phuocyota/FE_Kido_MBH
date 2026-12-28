@@ -18,7 +18,7 @@ import {
 const formatMoney = (value) => `${Number(value).toLocaleString("vi-VN")}đ`;
 
 const OVERLAY =
-  "fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4";
+  "safe-overlay [--overlay-gap:1rem] fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60";
 const DIALOG =
   "flex max-h-full w-full flex-col overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl";
 const PRIMARY_BUTTON =
@@ -73,7 +73,7 @@ export default function Right({
   const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <div className="flex h-[44%] shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-md lg:h-auto lg:w-[380px] 2xl:w-[460px]">
+    <div className="order-cart flex h-[44%] shrink-0 flex-col overflow-hidden rounded-2xl bg-white shadow-md lg:h-auto lg:w-[380px] 2xl:w-[460px]">
 
       <h2 className="flex items-center gap-2 border-b border-slate-200 px-4 py-3 text-xl font-bold text-slate-900">
         <ShoppingBasket size={24} className="text-blue-600" aria-hidden="true" />
@@ -86,7 +86,7 @@ export default function Right({
       </h2>
 
       {/* LIST */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4">
+      <div className="cart-items min-h-0 flex-1 overflow-y-auto px-4">
         {cart.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-2 py-4 text-center">
             <ShoppingBasket size={56} className="hidden text-slate-300 lg:block" aria-hidden="true" />
@@ -280,7 +280,7 @@ export default function Right({
       )}
 
       {autoDebitModal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+        <div className="safe-overlay fixed inset-0 bg-black/40 flex items-center justify-center z-50">
           <div
             role="dialog"
             aria-modal="true"

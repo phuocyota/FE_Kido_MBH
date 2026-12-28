@@ -403,7 +403,7 @@ export default function RegisterFace({ onSuccess }: Props) {
         return () => clearTimeout(t);
     }, [name]);
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
+        <div className="safe-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
 
             {/* CARD */}
             <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl p-6 text-center relative">
@@ -414,7 +414,7 @@ export default function RegisterFace({ onSuccess }: Props) {
                 </h1>
 
                 {/* CAMERA */}
-                <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-black">
+                <div className="register-camera relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-black">
                     {!streamRef.current && (
                         <div className="absolute inset-0 flex items-center justify-center bg-black/70 text-white z-10">
                             👉 Nhập tên và bấm bắt đầu

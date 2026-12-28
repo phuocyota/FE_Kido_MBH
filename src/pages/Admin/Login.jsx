@@ -130,7 +130,7 @@ localStorage.setItem("avatar", authData.avatar || "");
 
   return (
     <div
-  className="min-h-screen flex items-center justify-center px-4 bg-cover bg-center"
+  className="safe-page [--page-y:0px] [--page-x:1rem] min-h-dvh flex items-center justify-center bg-cover bg-center"
   style={{
     backgroundImage: `url(${bgImage})`,
   }}

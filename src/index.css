@@ -44,3 +44,230 @@
   top: 0;
   animation: scan 2s linear infinite;
 }
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+}
+
+.safe-page {
+  --pad-y: var(--page-y, 1rem);
+  --pad-x: var(--page-x, var(--pad-y));
+  padding: calc(var(--pad-y) + var(--safe-top))
+    calc(var(--pad-x) + var(--safe-right))
+    calc(var(--pad-y) + var(--safe-bottom))
+    calc(var(--pad-x) + var(--safe-left));
+}
+
+.safe-header {
+  padding: calc(var(--header-y, 0px) + var(--safe-top))
+    calc(var(--header-x, 0px) + var(--safe-right))
+    var(--header-y, 0px) calc(var(--header-x, 0px) + var(--safe-left));
+}
+
+.staff-header {
+  height: calc(70px + var(--safe-top));
+}
+
+.safe-body {
+  margin: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+}
+
+.pickup-header {
+  --header-x: 1.5rem;
+  --header-y: 0.75rem;
+}
+
+.pickup-grid:not(:last-child) {
+  margin-bottom: 0;
+}
+
+.safe-pickup-empty {
+  padding-inline: calc(1.5rem + var(--safe-left)) calc(1.5rem + var(--safe-right));
+  padding-bottom: var(--safe-bottom);
+}
+
+.safe-overlay {
+  padding: max(var(--overlay-gap, 0px), var(--safe-top)) max(var(--overlay-gap, 0px), var(--safe-right))
+    max(var(--overlay-gap, 0px), var(--safe-bottom)) max(var(--overlay-gap, 0px), var(--safe-left));
+}
+
+.safe-error {
+  top: calc(0.75rem + var(--safe-top));
+  left: calc((100% + var(--safe-left) - var(--safe-right)) / 2);
+  max-width: calc(100% - var(--safe-left) - var(--safe-right));
+  max-height: calc(var(--safe-height) - 1.5rem);
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+}
+
+.safe-reset {
+  right: calc(1rem + var(--safe-right));
+  bottom: calc(1rem + var(--safe-bottom));
+}
+
+/* Giữ nguyên bố cục cũ khi cả bốn inset bằng 0. */
+@container not (style(--safe-top: 0px) and style(--safe-right: 0px) and style(--safe-bottom: 0px) and style(--safe-left: 0px)) {
+  .safe-toaster {
+    overflow: clip;
+    overflow-clip-margin: 16px;
+  }
+
+  .safe-toast {
+    max-height: calc(var(--safe-height) - 32px);
+    overflow-y: auto;
+  }
+
+  .safe-page > div {
+    max-height: calc(var(--safe-height) - 2 * var(--pad-y));
+    overflow-y: auto;
+  }
+
+  .safe-overlay > div {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .register-camera {
+    max-height: max(8rem, calc(var(--safe-height) - 12.5rem));
+  }
+
+  .staff-header {
+    height: auto;
+    min-height: calc(70px + var(--safe-top));
+  }
+
+  .kitchen-columns {
+    overflow-x: auto;
+  }
+
+  .kitchen-columns:has(+ .safe-reset) {
+    margin-bottom: calc(var(--safe-bottom) + 3.25rem);
+  }
+
+  .kitchen-columns > div {
+    flex: 1;
+    min-width: min(15rem, 100%);
+  }
+
+  .pickup-grid {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+
+  .cart-items {
+    min-height: 3.5rem;
+  }
+
+  .order-cart {
+    overflow-y: auto;
+  }
+
+  @media (orientation: landscape) and (max-height: 640px) {
+    .order-filters {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .order-filters label {
+      width: auto;
+    }
+
+    .pickup-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .order-body {
+      flex-direction: row;
+    }
+
+    .order-cart {
+      width: 48%;
+      height: auto;
+    }
+  }
+}
+
+/* Keep pickup numbers readable when six TV rows cannot fit on a phone. */
+@media (width < 768px), (max-height: 640px) and (max-width: 1023px) {
+  .pickup-grid {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+}
+
+@media (width < 768px) {
+  .staff-header {
+    height: calc(52px + var(--safe-top));
+    min-height: calc(52px + var(--safe-top));
+  }
+
+  .staff-action {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: rgb(255 255 255 / 14%);
+    color: white;
+  }
+
+  .mobile-orders {
+    padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  }
+
+  .mobile-orders:has(~ .safe-reset) {
+    padding-bottom: calc(var(--safe-bottom) + 3.25rem);
+  }
+
+  .kitchen-overlay {
+    align-items: end;
+    padding-bottom: 0;
+  }
+
+  .kitchen-overlay > [role="dialog"] {
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+    border-radius: 1.5rem 1.5rem 0 0;
+    padding: 1.25rem 1rem calc(1rem + var(--safe-bottom));
+    box-shadow: 0 -8px 32px #0f172a26;
+  }
+
+  .kitchen-overlay :is(button, input) {
+    min-height: 44px;
+    border-radius: 0.75rem;
+  }
+
+  .kitchen-overlay button.absolute {
+    min-width: 44px;
+  }
+
+  .kitchen-overlay .sheet-actions {
+    position: sticky;
+    bottom: 0;
+    box-shadow: 0 calc(1rem + var(--safe-bottom)) white;
+  }
+
+  .kitchen-overlay div.sheet-actions {
+    background: white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .kitchen-overlay > [role="dialog"] {
+      animation: sheet-up 180ms ease-out;
+    }
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}

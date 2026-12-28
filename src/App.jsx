@@ -21,7 +21,17 @@ const App = () => {
 
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        containerClassName="safe-toaster"
+        toastOptions={{ className: "safe-toast" }}
+        containerStyle={{
+          top: "calc(16px + var(--safe-top))",
+          right: "calc(16px + var(--safe-right))",
+          bottom: "calc(16px + var(--safe-bottom))",
+          left: "calc(16px + var(--safe-left))",
+        }}
+      />
 
       <Routes>
 
