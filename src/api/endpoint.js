@@ -49,6 +49,7 @@ export const API = {
     MY_ACCOUNT: withApiPrefix("/auto-debit/accounts/me"),
     ACCOUNTS: withApiPrefix("/auto-debit/accounts"),
     CONFIRM: (id) => withApiPrefix(`/auto-debit/accounts/${id}/confirm`),
+    CHECK: (id) => withApiPrefix(`/auto-debit/accounts/${id}/check`),
     CANCEL: (id) => withApiPrefix(`/auto-debit/accounts/${id}/cancel`),
     CONFIRM_CANCEL: (id) => withApiPrefix(`/auto-debit/accounts/${id}/cancel/confirm`),
     ORDER: (orderId) => withApiPrefix(`/auto-debit/orders/${orderId}`),

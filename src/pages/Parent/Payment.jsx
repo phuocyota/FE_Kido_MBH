@@ -60,7 +60,7 @@ export default function Payment() {
   const [successOrder, setSuccessOrder] = useState(null);
   const [paying, setPaying] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [bankLast4, setBankLast4] = useState(null);
+  const [linkedAccount, setLinkedAccount] = useState(null);
   const [debitResult, setDebitResult] = useState(null);
   const [showWaitNotice, setShowWaitNotice] = useState(false);
 
@@ -89,7 +89,7 @@ export default function Payment() {
     getMyAutoDebitAccount(controller.signal)
       .then((account) => {
         if (!controller.signal.aborted) {
-          setBankLast4(account?.sourceNumberLast4 ?? null);
+          setLinkedAccount(account ?? null);
         }
       })
       .catch(() => {});
@@ -142,7 +142,9 @@ export default function Payment() {
     items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const totalQuantity = items.reduce((sum, item) => sum + item.qty, 0);
   const student = checkout?.student;
-  const linkedBankLabel = bankLast4 && `Trích nợ tài khoản ngân hàng •••• ${bankLast4}`;
+  const isZaloPay = linkedAccount?.bankCode === "ZALOPAY";
+  const linkedBankLabel = linkedAccount &&
+    `Trích nợ ${isZaloPay ? "ví ZaloPay" : "tài khoản ngân hàng"} •••• ${linkedAccount.sourceNumberLast4}`;
 
   const closeDebitResult = () => {
     pollController.current?.abort();
@@ -428,8 +430,8 @@ export default function Payment() {
           >
             <h2 id="debit-result-title" className="text-xl font-bold text-gray-800">
               {debitResult.status === "FAILED"
-                ? "Trích nợ ngân hàng thất bại"
-                : "Đang chờ ngân hàng xác nhận"}
+                ? `Trích nợ ${isZaloPay ? "ví ZaloPay" : "ngân hàng"} thất bại`
+                : `Đang chờ ${isZaloPay ? "ZaloPay" : "ngân hàng"} xác nhận`}
             </h2>
             <p className="mt-2 text-sm text-gray-600">Mã đơn</p>
             <p className="mt-3 break-words text-2xl font-bold text-indigo-600">
