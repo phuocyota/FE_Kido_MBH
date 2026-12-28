@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import BankLinkInfo, { RegistrationFee } from "./BankLinkInfo";
+import ZaloPayConfirm from "./ZaloPayConfirm";
 import { Landmark } from "lucide-react";
 import {
   cancelAutoDebitAccount,
@@ -10,7 +11,14 @@ import {
   registerAutoDebitAccount,
 } from "../../api/autoDebit";
 
-const BANK_CODE = "970422";
+const MB = "970422";
+const ZALOPAY = "ZALOPAY";
+const providers = [
+  { code: MB, name: "MB Bank" },
+  { code: ZALOPAY, name: "Ví ZaloPay" },
+];
+const RETURN_CHECK_INTERVAL = 3000;
+const RETURN_CHECK_LIMIT = 30000;
 const emptyForm = {
   sourceNumber: "",
   sourceName: "",
@@ -38,21 +46,42 @@ export default function BankLink() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [bankCode, setBankCode] = useState(MB);
+  const [zaloPayStep, setZaloPayStep] = useState(null);
+  // ZaloPay mở lại trang với ?from=zalopay sau khi khách xác nhận.
+  const [returned] = useState(
+    () => new URLSearchParams(window.location.search).get("from") === "zalopay"
+  );
   const submitting = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    getMyAutoDebitAccount(controller.signal)
+    const deadline = Date.now() + RETURN_CHECK_LIMIT;
+    let timer;
+    const load = () => getMyAutoDebitAccount(controller.signal)
       .then((result) => {
-        if (!controller.signal.aborted) setAccount(result);
+        if (controller.signal.aborted) return;
+        if (returned && !result && Date.now() < deadline) {
+          timer = setTimeout(load, RETURN_CHECK_INTERVAL);
+          return;
+        }
+        setAccount(result);
+        if (!returned) return;
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+        if (result) setNotice("Đã liên kết ví ZaloPay.");
+        else setError("Chưa nhận được xác nhận từ ZaloPay. Nếu đã xác nhận, vui lòng tải lại trang sau ít phút.");
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
           setLoadError(err.message || "Không tải được thông tin liên kết ngân hàng.");
         }
       });
-    return () => controller.abort();
-  }, [loadAttempt]);
+    void load();
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [loadAttempt, returned]);
 
   const expiresAt = otpStep?.expiresAt;
   useEffect(() => {
@@ -75,12 +104,23 @@ export default function BankLink() {
     setForm((current) => ({ ...current, acceptTerms }));
   };
 
+  const selectProvider = (code) => {
+    setBankCode(code);
+    setError("");
+    setNotice("");
+    setTermsAccepted(false);
+  };
+
   const applyAccountResult = (result, unlinking) => {
-    if (result.otpRequired) {
+    const target = result.bankCode === ZALOPAY ? "ví ZaloPay" : "ngân hàng";
+    if (result.confirmLink) {
+      setZaloPayStep(result);
+    } else if (result.otpRequired) {
       const seconds = result.otpExpiresInSeconds;
       setSecondsLeft(seconds);
       setOtpStep({
         id: result.id,
+        bankCode: result.bankCode,
         unlinking,
         triesLeft: result.otpTryTimes,
         expiresAt: seconds == null ? null : Date.now() + seconds * 1000,
@@ -88,9 +128,10 @@ export default function BankLink() {
     } else if (unlinking ? result.status === "CANCELLED" : result.status === "ACTIVE") {
       setAccount(unlinking ? null : result);
       setOtpStep(null);
-      setNotice(unlinking ? "Đã hủy liên kết ngân hàng." : "Đã liên kết ngân hàng.");
+      setZaloPayStep(null);
+      setNotice(unlinking ? `Đã hủy liên kết ${target}.` : `Đã liên kết ${target}.`);
     } else {
-      throw new Error(unlinking ? "Chưa hủy được liên kết ngân hàng." : "Chưa liên kết được ngân hàng.");
+      throw new Error(unlinking ? `Chưa hủy được liên kết ${target}.` : `Chưa liên kết được ${target}.`);
     }
     setConfirmUnlink(false);
   };
@@ -118,16 +159,18 @@ export default function BankLink() {
     }
   };
 
+  const isZaloPay = bankCode === ZALOPAY;
+
   const handleRegister = (event) => {
     event.preventDefault();
     if (submitting.current) return;
 
     const sourceName = form.sourceName.trim();
     const email = form.email.trim();
-    if (!accountNumberPattern.test(form.sourceNumber)) {
+    if (!isZaloPay && !accountNumberPattern.test(form.sourceNumber)) {
       setError("Số tài khoản phải có từ 6 đến 25 ký tự chữ hoặc số.");
     } else if (!sourceName || sourceName.length > 100) {
-      setError("Tên chủ tài khoản phải có từ 1 đến 100 ký tự.");
+      setError(`Tên chủ ${isZaloPay ? "ví" : "tài khoản"} phải có từ 1 đến 100 ký tự.`);
     } else if (!accountNumberPattern.test(form.nationalId)) {
       setError("Số CCCD phải có từ 6 đến 25 ký tự chữ hoặc số.");
     } else if (!/^[0-9]{9,12}$/.test(form.phoneNumber)) {
@@ -141,9 +184,9 @@ export default function BankLink() {
     } else {
       void submit(async () => {
         const result = await registerAutoDebitAccount({
-          bankCode: BANK_CODE,
+          bankCode,
           cardType: "0",
-          sourceNumber: form.sourceNumber,
+          sourceNumber: isZaloPay ? form.phoneNumber : form.sourceNumber,
           sourceName,
           nationalId: form.nationalId,
           phoneNumber: form.phoneNumber,
@@ -178,10 +221,10 @@ export default function BankLink() {
   };
 
   const fields = [
-    { name: "sourceNumber", label: "Số tài khoản", maxLength: 25 },
-    { name: "sourceName", label: "Tên chủ tài khoản", maxLength: 100 },
+    ...(isZaloPay ? [] : [{ name: "sourceNumber", label: "Số tài khoản", maxLength: 25 }]),
+    { name: "sourceName", label: isZaloPay ? "Tên chủ ví ZaloPay" : "Tên chủ tài khoản", maxLength: 100 },
     { name: "nationalId", label: "Số CCCD", maxLength: 25 },
-    { name: "phoneNumber", label: "Số điện thoại đăng ký với ngân hàng", maxLength: 12, type: "tel" },
+    { name: "phoneNumber", label: isZaloPay ? "Số điện thoại ví ZaloPay" : "Số điện thoại đăng ký với ngân hàng", maxLength: 12, type: "tel" },
     { name: "email", label: "Email (không bắt buộc)", maxLength: 100, type: "email" },
   ];
 
@@ -207,7 +250,7 @@ export default function BankLink() {
           <Landmark size={24} />
         </span>
         <p className="text-sm leading-6">
-          Sau khi liên kết, thanh toán bằng ví hoặc “Quẹt thẻ” sẽ trích tiền trực tiếp từ tài khoản ngân hàng đã liên kết thay cho số dư ví.
+          Sau khi liên kết, thanh toán bằng ví hoặc “Quẹt thẻ” sẽ trích tiền trực tiếp từ tài khoản ngân hàng hoặc ví ZaloPay đã liên kết thay cho số dư ví.
         </p>
       </div>
 
@@ -229,7 +272,22 @@ export default function BankLink() {
             </button>
           </>
         ) : account === undefined ? (
-          <p role="status" className="text-sm text-gray-600">Đang tải thông tin liên kết...</p>
+          <p role="status" className="text-sm text-gray-600">
+            {returned ? "Đang kiểm tra kết quả từ ZaloPay..." : "Đang tải thông tin liên kết..."}
+          </p>
+        ) : zaloPayStep ? (
+          <ZaloPayConfirm
+            account={zaloPayStep}
+            onLinked={(result) => {
+              setError("");
+              applyAccountResult(result, false);
+            }}
+            onFailed={(message) => {
+              setZaloPayStep(null);
+              setError(message);
+            }}
+            onRestart={() => setZaloPayStep(null)}
+          />
         ) : otpStep ? (
           <form onSubmit={handleOtp} autoComplete="off">
             <fieldset disabled={busy} className="space-y-4">
@@ -237,7 +295,7 @@ export default function BankLink() {
                 {otpStep.unlinking ? "Xác nhận hủy liên kết" : "Xác nhận liên kết"}
               </h2>
               <label className="block text-sm font-medium text-gray-700">
-                Mã OTP do ngân hàng gửi
+                Mã OTP do {otpStep.bankCode === ZALOPAY ? "ZaloPay" : "ngân hàng"} gửi
                 <input
                   className={inputClass}
                   value={otp}
@@ -272,12 +330,14 @@ export default function BankLink() {
         ) : account ? (
           <>
             <div className="space-y-1 text-gray-800">
-              <h2 className="font-semibold">MB Bank •••• {account.sourceNumberLast4}</h2>
+              <h2 className="font-semibold">
+                {account.bankCode === ZALOPAY ? "Ví ZaloPay" : "MB Bank"} •••• {account.sourceNumberLast4}
+              </h2>
               <p className="break-words text-sm text-gray-600">{account.sourceName}</p>
             </div>
             {confirmUnlink ? (
               <div className="space-y-3 rounded-xl bg-red-50 p-3">
-                <p className="text-sm text-gray-800">Bạn có chắc muốn hủy liên kết tài khoản ngân hàng này?</p>
+                <p className="text-sm text-gray-800">Bạn có chắc muốn hủy liên kết {account.bankCode === ZALOPAY ? "ví ZaloPay" : "tài khoản ngân hàng"} này?</p>
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -317,9 +377,26 @@ export default function BankLink() {
         ) : (
           <form noValidate autoComplete="off" onSubmit={handleRegister}>
             <fieldset disabled={busy} className="space-y-4">
-              <p className="text-sm font-medium text-gray-700">
-                Ngân hàng hỗ trợ <span className="ml-2 font-semibold text-gray-800">MB Bank</span>
-              </p>
+              <div role="radiogroup" aria-label="Liên kết với" className="grid grid-cols-2 gap-2">
+                {providers.map(({ code, name }) => (
+                  <label
+                    key={code}
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold text-gray-800 ${
+                      bankCode === code ? "border-blue-500 bg-blue-50" : "border-gray-200 bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="bankCode"
+                      value={code}
+                      checked={bankCode === code}
+                      onChange={() => selectProvider(code)}
+                      className="h-4 w-4 accent-blue-600"
+                    />
+                    {name}
+                  </label>
+                ))}
+              </div>
               {fields.map(({ name, label, maxLength, type = "text" }) => (
                 <label key={name} className="block text-sm font-medium text-gray-700">
                   {label}
@@ -333,7 +410,7 @@ export default function BankLink() {
                   />
                 </label>
               ))}
-              <RegistrationFee />
+              {!isZaloPay && <RegistrationFee />}
               <div className="flex items-start gap-2 text-sm text-gray-700">
                 <input
                   id="acceptTerms"
@@ -354,7 +431,7 @@ export default function BankLink() {
                   >
                     Điều kiện và Điều khoản sử dụng dịch vụ hỗ trợ thu hộ thông qua trích nợ tự động của EPAY
                   </button>
-                  <label htmlFor="acceptTerms"> và phí đăng ký 1.100đ.</label>
+                  {!isZaloPay && <label htmlFor="acceptTerms"> và phí đăng ký 1.100đ.</label>}
                 </span>
               </div>
               <div className="space-y-2">
@@ -364,7 +441,7 @@ export default function BankLink() {
                   aria-describedby={!form.acceptTerms ? "terms-hint" : undefined}
                   className={primaryButton}
                 >
-                  {busy ? "Đang gửi yêu cầu..." : "Liên kết ngân hàng"}
+                  {busy ? "Đang gửi yêu cầu..." : isZaloPay ? "Liên kết ví ZaloPay" : "Liên kết ngân hàng"}
                 </button>
                 {!form.acceptTerms && (
                   <p id="terms-hint" className="text-center text-sm text-gray-600">

@@ -21,6 +21,9 @@ export const confirmAutoDebitAccount = (id, otp) =>
     body: JSON.stringify({ otp }),
   });
 
+export const checkAutoDebitAccount = (id, signal) =>
+  request(API.AUTO_DEBIT.CHECK(id), { method: "POST", signal });
+
 export const cancelAutoDebitAccount = (id) =>
   request(API.AUTO_DEBIT.CANCEL(id), { method: "POST" });
 
