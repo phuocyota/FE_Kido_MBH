@@ -1,10 +1,10 @@
 export const lookupLabels = {
   name: "Tên", type: "Loại", status: "Trạng thái", unit: "Đơn vị tính", productType: "Loại hàng hóa",
-  quantity: "Số lượng", inbound: "Tổng nhập", outbound: "Tổng xuất", balance: "Tồn hiện tại", movementCount: "Số giao dịch",
+  quantity: "Số lượng",
   lotTrackingEnabled: "Theo dõi theo lô", manufacturedAt: "Ngày sản xuất", expiresAt: "Hạn sử dụng",
   receivedAt: "Nhập kho", purchasedAt: "Ngày mua hàng", generatedAt: "Cập nhật hồ sơ", createdAt: "Thời gian tạo",
   stockName: "Kho", branchName: "Chi nhánh", supplier: "Nhà cung cấp", phone: "Điện thoại", address: "Địa chỉ",
-  note: "Ghi chú", direction: "Giao dịch", cumulativeQuantity: "Tồn sau giao dịch", at: "Thời gian",
+  note: "Ghi chú", direction: "Giao dịch", at: "Thời gian",
   consumedBy: "Các lần sử dụng", consumedAt: "Thời gian sử dụng", consumedQuantity: "Lượng tiêu hao",
   usedQuantity: "Lượng thực dùng", wasteQuantity: "Hao hụt", returnedQuantity: "Lượng trả lại",
   product: "Sản phẩm", productName: "Tên sản phẩm", lot: "Lô hàng", origin: "Nguồn gốc", stock: "Kho", branch: "Chi nhánh",
@@ -26,8 +26,11 @@ export const lookupValues = {
   IN_STOCK: "Nhập kho nguyên liệu", MAKE: "Bắt đầu chế biến", EXPIRED_AT: "Hạn sử dụng",
 };
 
-export function visibleLookupFields(data) {
-  return Object.entries(data || {}).filter(([key]) => !/^(?:id|ids|serial|serials|imageUrl|imageSource|tracePath)$/i.test(key) && !/(?:Id|Ids)$/.test(key) && !/(?:code|codes)$/i.test(key));
+export function visibleLookupFields(data, parentKey) {
+  const hideQuantity = ["origin", "lot", "detail"].includes(parentKey);
+  return Object.entries(data || {}).filter(([key]) =>
+    !(hideQuantity && (key === "quantity" || key === "cumulativeQuantity")) &&
+    !/^(?:id|ids|serial|serials|imageUrl|imageSource|tracePath)$/i.test(key) && !/(?:Id|Ids)$/.test(key) && !/(?:code|codes)$/i.test(key));
 }
 
 export function lookupNumber(value, unit = "") {
