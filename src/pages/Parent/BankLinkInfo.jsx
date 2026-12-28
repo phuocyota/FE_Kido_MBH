@@ -48,9 +48,9 @@ export default function BankLinkInfo({ onClose, onAccept }) {
       onClose={onClose}
       role="dialog"
       aria-label={heading}
-      className="m-auto w-[calc(100%-1.5rem)] max-w-xl rounded-3xl bg-white text-gray-800 shadow-xl backdrop:bg-slate-950/50"
+      className="[inset:var(--safe-edges)] m-auto w-[calc(var(--safe-width)-1.5rem)] max-w-xl rounded-3xl bg-white text-gray-800 shadow-xl backdrop:bg-slate-950/50"
     >
-      <div className="flex max-h-[85dvh] flex-col">
+      <div className="flex max-h-[min(85dvh,var(--safe-height))] flex-col">
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-gray-200 p-4">
           <h2 className="text-base font-bold">{heading}</h2>
           <button

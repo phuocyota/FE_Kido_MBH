@@ -23,7 +23,7 @@ const FoodFeedback = React.lazy(() => import("./pages/Parent/FoodFeedback"));
 // const NutritionAI = React.lazy(() => import("./pages/Parent/NutritionAI"));
 
 const PageLoader = () => (
-  <div className="flex h-screen items-center justify-center">
+  <div className="safe-page flex h-dvh items-center justify-center">
     <div className="flex flex-col items-center gap-3">
       <div className="h-8 w-8 animate-spin rounded-full border-3 border-blue-500 border-t-transparent" />
       <p className="text-sm text-gray-500">Đang tải...</p>
@@ -34,7 +34,16 @@ const PageLoader = () => (
 const App = () => {
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster
+        position="top-right"
+        containerStyle={{
+          top: "calc(16px + var(--safe-top))",
+          right: "calc(16px + var(--safe-right))",
+          bottom: "calc(16px + var(--safe-bottom))",
+          left: "calc(16px + var(--safe-left))",
+        }}
+        toastOptions={{ className: "safe-toast" }}
+      />
 
       <Suspense fallback={<PageLoader />}>
         <Routes>

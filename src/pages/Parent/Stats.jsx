@@ -491,7 +491,7 @@ const FEEDBACK = getFeedback(diff);
       <>
         {/* Invisible overlay to close dropdown on click outside */}
         <div className="fixed inset-0 z-40" onClick={() => setIsCompareOpen(false)}></div>
-        <div className="absolute z-50 w-full mt-2 bg-white/90 backdrop-blur-xl border border-gray-100/50 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
+        <div className="panel-popup absolute z-50 w-full mt-2 bg-white/90 backdrop-blur-xl border border-gray-100/50 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] overflow-hidden">
           <div className="py-1">
             {compareOptions.map((opt) => (
               <button

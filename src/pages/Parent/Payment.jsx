@@ -419,7 +419,7 @@ export default function Payment() {
       </div>
 
       {debitResult && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
+        <div className="safe-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
           <div
             role="dialog"
             aria-modal="true"
@@ -460,7 +460,7 @@ export default function Payment() {
       )}
 
       {successOrder && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
+        <div className="safe-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-green-50 text-green-600">
               <Wallet size={28} />

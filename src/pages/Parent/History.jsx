@@ -103,7 +103,7 @@ function DatePickerField({ value, onChange, label, align = "left" }) {
       </button>
 
       {isOpen && (
-        <div className={`absolute top-full ${alignClass} mt-2 bg-white rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.12)] border border-slate-100 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 scale-[0.85] min-[375px]:scale-[0.9] sm:scale-100 origin-top`}>
+        <div className={`panel-popup absolute top-full ${alignClass} mt-2 bg-white rounded-2xl shadow-[0_10px_35px_rgba(0,0,0,0.12)] border border-slate-100 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150 scale-[0.85] min-[375px]:scale-[0.9] sm:scale-100 origin-top`}>
           <DateRangeCalendar
             date={parsedDate}
             onChange={(date) => {
@@ -517,12 +517,12 @@ export default function History() {
       {/* Order Detail Modal */}
       {selectedOrder && (
         <div
-          className="fixed inset-0 bg-slate-900/40 backdrop-blur-[6px] flex items-center justify-center z-50 transition-opacity duration-300"
+          className="panel-modal fixed inset-0 bg-slate-900/40 backdrop-blur-[6px] flex items-center justify-center z-50 transition-opacity duration-300"
           onClick={() => setSelectedOrder(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white/95 backdrop-blur-md w-[92%] sm:w-[440px] rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 overflow-hidden max-h-[90vh] overflow-y-auto flex flex-col scale-100 transform transition-transform duration-300"
+            className="order-detail bg-white/95 backdrop-blur-md w-[92%] sm:w-[440px] rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 overflow-hidden max-h-[90vh] overflow-y-auto flex flex-col scale-100 transform transition-transform duration-300"
           >
             {/* Header Image section */}
             <div className="relative group shrink-0">
@@ -788,7 +788,7 @@ export default function History() {
       {/* Transaction Detail Modal */}
       {selectedTx && (
         <div
-          className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50"
+          className="panel-modal fixed inset-0 bg-black/20 backdrop-blur-[2px] flex items-center justify-center z-50"
           onClick={() => setSelectedTx(null)}
         >
           <div

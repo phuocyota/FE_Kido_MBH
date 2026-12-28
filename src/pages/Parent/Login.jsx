@@ -57,14 +57,14 @@ export default function Login() {
       };
       return (
             <div
-                  className="min-h-screen flex items-center justify-center bg-cover bg-center relative"
+                  className="safe-page min-h-dvh flex items-center justify-center bg-cover bg-center relative"
                   style={{ backgroundImage: `url(${bg})` }}
             >
                   {/* overlay nhẹ */}
                   <div className="absolute inset-0 bg-white/30"></div>
 
                   {/* CARD */}
-                  <div className="relative w-[360px] bg-white rounded-3xl p-8 
+                  <div className="safe-card relative w-[360px] bg-white rounded-3xl p-8
         shadow-[0_30px_80px_rgba(0,0,0,0.25)] border border-white/40
         transition-all duration-300"
                   >

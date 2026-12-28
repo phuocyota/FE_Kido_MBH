@@ -33,3 +33,75 @@ html, body, * {
   width: max-content;
   animation: marquee 30s linear infinite;
 }
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-edges: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  --safe-width: calc(100vw - var(--safe-left) - var(--safe-right));
+}
+
+.safe-page {
+  padding: calc(var(--safe-top) + var(--gap, 0px))
+           calc(var(--safe-right) + var(--gap, 0px))
+           calc(var(--safe-bottom) + var(--gap, 0px))
+           calc(var(--safe-left) + var(--gap, 0px));
+}
+
+.safe-overlay {
+  padding: max(var(--safe-top), var(--py, 0px))
+           max(var(--safe-right), var(--px, 1rem))
+           max(var(--safe-bottom), var(--pb, 0px))
+           max(var(--safe-left), var(--px, 1rem));
+}
+
+.safe-overlay > div {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.safe-menu {
+  right: calc(var(--safe-right) + 1.5rem);
+  bottom: calc(var(--safe-bottom) + var(--offset, 1.5rem));
+  max-width: var(--safe-width);
+}
+
+/* The parent's backdrop-filter contains fixed dialogs within the padded panel. */
+.panel-modal > div {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.panel-modal > .order-detail {
+  max-height: min(90dvh, 100%);
+}
+
+.safe-page:has(.panel-modal) .safe-menu {
+  display: none;
+}
+
+.safe-card, .panel-popup {
+  max-height: calc(var(--safe-height) - 2 * var(--gap, 0px));
+  overflow-y: auto;
+}
+
+.safe-toast {
+  max-height: calc(var(--safe-height) - 32px);
+  overflow-y: auto;
+}
+
+/* Restore the original Tailwind layout when all four insets are zero. */
+@container style(--safe-edges: 0px 0px 0px 0px) {
+  .safe-overlay:not(dialog) > div, .panel-modal > div, .panel-modal > .order-detail,
+  .safe-card, .panel-popup, .safe-toast {
+    max-height: revert-layer;
+    overflow-y: revert-layer;
+  }
+
+  .safe-page:has(.panel-modal) .safe-menu {
+    display: revert-layer;
+  }
+}

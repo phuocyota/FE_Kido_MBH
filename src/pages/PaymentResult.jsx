@@ -104,8 +104,8 @@ export default function PaymentResult() {
   }, [status, navigate, targetPath, isTopup]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-lg">
+    <div className="safe-page flex min-h-dvh items-center justify-center bg-slate-50 [--gap:1rem]">
+      <div className="safe-card w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-lg">
         {status === "success" ? (
           <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
         ) : (

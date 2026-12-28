@@ -20,8 +20,8 @@ export default function FeedbackDetailModal({ feedback, onClose }) {
   }, []);
 
   return createPortal(
-    <dialog ref={dialogRef} aria-labelledby={titleId} onCancel={onClose} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }} className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none items-end justify-center overflow-hidden border-0 bg-transparent p-2 pb-0 text-slate-800 open:flex sm:items-center sm:p-4 backdrop:bg-slate-950/45">
-      <div className="flex max-h-[calc(100dvh-0.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl rounded-b-none bg-white shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-lg">
+    <dialog ref={dialogRef} aria-labelledby={titleId} onCancel={onClose} onClose={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }} className="safe-overlay fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none items-end justify-center overflow-hidden border-0 bg-transparent [--px:0.5rem] [--py:0.5rem] text-slate-800 open:flex sm:items-center sm:[--px:1rem] sm:[--py:1rem] sm:[--pb:1rem] backdrop:bg-slate-950/45">
+      <div className="flex w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl rounded-b-none bg-white shadow-2xl sm:rounded-lg">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 bg-gradient-to-r from-emerald-50 via-sky-50 to-amber-50 px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
@@ -50,7 +50,7 @@ export default function FeedbackDetailModal({ feedback, onClose }) {
           </div>
           <div className="rounded-xl bg-blue-50 p-4"><h4 className="flex items-center gap-2 text-sm font-semibold text-blue-700"><MessageSquareText size={16} />Phản hồi từ nhà trường</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">{feedback.response || "Chưa có phản hồi từ nhà trường."}</p></div>
         </div>
-        <footer className="flex shrink-0 justify-end border-t border-slate-200 bg-slate-50 px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-5 sm:pb-4"><button type="button" onClick={onClose} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-200"><X size={16} />Đóng</button></footer>
+        <footer className="flex shrink-0 justify-end border-t border-slate-200 bg-slate-50 px-4 py-4 sm:px-5"><button type="button" onClick={onClose} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-4 focus:ring-slate-200"><X size={16} />Đóng</button></footer>
       </div>
     </dialog>, document.body,
   );

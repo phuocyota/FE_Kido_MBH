@@ -27,17 +27,17 @@ export default function ParentHome() {
   const dragStartPos = useRef({ x: 0, y: 0 });
 
   const handlePointerDown = (e) => {
+    if (!fabRef.current) return;
     isDragging.current = false;
-    dragStartPos.current = { x: e.clientX, y: e.clientY };
+    const rect = fabRef.current.getBoundingClientRect();
+    dragStartPos.current = { x: e.clientX, y: e.clientY, left: rect.left, top: rect.top };
     
-    if (fabRef.current) {
-      fabRef.current.style.transition = 'none';
-      fabRef.current.setPointerCapture(e.pointerId);
-    }
+    fabRef.current.style.transition = 'none';
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e) => {
-    if (!fabRef.current) return;
+    if (!fabRef.current || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
     const dx = e.clientX - dragStartPos.current.x;
     const dy = e.clientY - dragStartPos.current.y;
     
@@ -46,30 +46,17 @@ export default function ParentHome() {
     }
 
     if (isDragging.current) {
-      fabRef.current.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      const style = fabRef.current.style;
+      style.inset = "0 auto auto 0";
+      style.translate = `
+        clamp(var(--safe-left), ${dragStartPos.current.left + dx}px, 100vw - var(--safe-right) - 100%)
+        clamp(var(--safe-top), ${dragStartPos.current.top + dy}px, 100dvh - var(--safe-bottom) - 100%)`;
     }
   };
 
   const handlePointerUp = (e) => {
     if (fabRef.current) {
-      fabRef.current.releasePointerCapture(e.pointerId);
-      
-      if (isDragging.current) {
-        const rect = fabRef.current.getBoundingClientRect();
-        
-        let newLeft = rect.left;
-        let newTop = rect.top;
-        
-        newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - rect.width));
-        newTop = Math.max(0, Math.min(newTop, window.innerHeight - rect.height));
-
-        fabRef.current.style.transform = 'none';
-        fabRef.current.style.left = `${newLeft}px`;
-        fabRef.current.style.top = `${newTop}px`;
-        fabRef.current.style.right = 'auto';
-        fabRef.current.style.bottom = 'auto';
-      }
-      
+      e.currentTarget.releasePointerCapture(e.pointerId);
       fabRef.current.style.transition = 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
     }
   };
@@ -179,15 +166,15 @@ const [avatarError, setAvatarError] = useState("");
 
   return (
     <div
-      className="min-h-screen relative bg-cover bg-center"
+      className="min-h-dvh relative bg-cover bg-center"
       style={{ backgroundImage: `url(${bg})` }}
     >
       <div className="absolute inset-0 pointer-events-none">
         <div className="w-full h-full backdrop-blur-sm [mask-image:radial-gradient(circle_at_center,transparent_40%,black_100%)]" />
       </div>
 
-      <div className="relative min-h-[100dvh] flex items-center justify-center px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:p-4">
-        <div className="w-full max-w-6xl min-h-0 h-[calc(100dvh-1.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:h-[calc(100dvh-2rem)] flex gap-2">
+      <div className="safe-page relative h-dvh flex items-center justify-center [--gap:0.75rem] sm:[--gap:1rem]">
+        <div className="w-full max-w-6xl min-h-0 h-full flex gap-2">
           <div className="hidden md:flex w-64 bg-white rounded-2xl p-4 flex-col shadow-[0_10px_40px_rgba(0,0,0,0.2)] border border-gray-100">
             <div className="flex flex-col items-center mb-6 border-b border-gray-200 pb-4">
 
@@ -279,14 +266,14 @@ const [avatarError, setAvatarError] = useState("");
         {/* Floating Speed Dial Container (Mobile Only) */}
         <div
           ref={fabRef}
-          className={`md:hidden fixed right-6 z-50 flex flex-col items-end pointer-events-none ${
-            location.pathname.includes("/order") ? "bottom-[80px]" : "bottom-6"
+          className={`safe-menu select-none md:hidden fixed z-50 flex flex-col items-end pointer-events-none ${
+            location.pathname.includes("/order") ? "[--offset:80px]" : ""
           }`}
           style={{ transition: "all 0.2s" }}
         >
           {/* Speed Dial Menu Items */}
           <div
-            className={`flex max-h-[calc(100dvh-10rem)] flex-col gap-3 mb-3 overflow-y-auto p-1 transition-all duration-150 origin-bottom ${
+            className={`flex max-h-[calc(var(--safe-height)-10rem)] flex-col gap-3 mb-3 overflow-y-auto p-1 transition-all duration-150 origin-bottom ${
               open ? "scale-100 opacity-100 pointer-events-auto" : "scale-0 opacity-0 pointer-events-none"
             }`}
           >

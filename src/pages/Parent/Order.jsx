@@ -337,7 +337,7 @@ export default function Order() {
 
   if (loading && !student) {
     return (
-      <div className="flex h-screen items-center justify-center">
+      <div className="flex h-dvh items-center justify-center">
         Đang tải...
       </div>
     );
@@ -384,7 +384,7 @@ export default function Order() {
       />
 
       {noteModal && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 px-4">
+        <div className="safe-overlay fixed inset-0 z-[60] flex items-center justify-center bg-black/40">
           <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl">
             <h2 className="text-lg font-bold text-gray-800">Ghi chú món</h2>
             <p className="mt-1 text-sm font-medium text-gray-600">

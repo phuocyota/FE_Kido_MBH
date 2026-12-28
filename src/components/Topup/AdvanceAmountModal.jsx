@@ -24,8 +24,8 @@ export default function AdvanceAmountModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden">
+    <div className="panel-modal fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+      <div className="flex max-w-md w-full flex-col bg-white rounded-3xl shadow-xl overflow-hidden">
 
         {/* Header */}
 
@@ -41,7 +41,7 @@ export default function AdvanceAmountModal({
 
         {/* Body */}
 
-        <div className="p-6 space-y-5">
+        <div className="overflow-y-auto p-6 space-y-5">
 
           <div>
             <label className="block mb-2 font-medium">
