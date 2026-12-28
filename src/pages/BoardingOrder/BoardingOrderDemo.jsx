@@ -35,7 +35,7 @@ export default function BoardingOrderDemo() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="safe-page min-h-screen bg-slate-50">
       <div className="border-b border-amber-200 bg-amber-50 px-6 py-4">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div>

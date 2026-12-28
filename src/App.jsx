@@ -56,7 +56,7 @@ const PrivateRoute = ({ children }) => {
 const App = () => {
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" containerClassName="safe-toasts" />
 
       <Routes>
         {/* LOGIN (KHÔNG CÓ HEADER) */}

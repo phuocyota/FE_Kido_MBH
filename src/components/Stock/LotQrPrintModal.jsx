@@ -107,7 +107,7 @@ export default function LotQrPrintModal({ lot, trace, onClose }) {
   const change = (setter) => (event) => { clearError(); setter(event.target.value); };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3">
+    <div className="safe-modal [--pad:0.75rem] fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-3">
       <section data-lot-print-dialog role="dialog" aria-modal="true" aria-labelledby="lot-print-title" className="flex max-h-[95vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl bg-white shadow-xl">
         <header className="flex items-center justify-between border-b border-slate-200 p-4">
           <div><h2 id="lot-print-title" className="text-lg font-bold">In tem QR lô hàng</h2><p className="text-sm text-slate-500">{lotCode} · Hai tem mỗi hàng</p></div>

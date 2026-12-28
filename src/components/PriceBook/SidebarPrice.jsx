@@ -196,7 +196,7 @@ export default function SidebarFilter({ filters, setFilters }) {
                   {/* MODAL */}
 
                   {openModal && (
-                        <div className="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+                        <div className="safe-edges safe-modal fixed inset-0 bg-black/30 flex items-center justify-center z-50">
 
                               <div className="bg-white w-[800px] rounded-xl shadow-lg">
 

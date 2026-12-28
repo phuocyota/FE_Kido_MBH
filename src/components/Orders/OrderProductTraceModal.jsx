@@ -136,7 +136,7 @@ export default function OrderProductTraceModal({
   }, [onClose]);
   return createPortal(
     <div
-      className="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm"
+      className="safe-modal [--pad:0.75rem] fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

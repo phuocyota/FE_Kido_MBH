@@ -153,7 +153,7 @@ export default function OrderStatusLogsDrawer({ orderId, orderCode, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex justify-end overflow-hidden">
+    <div className="safe-edges fixed inset-0 z-[60] flex justify-end overflow-hidden">
       {/* Backdrop overlay */}
       <div
         onClick={handleClose}

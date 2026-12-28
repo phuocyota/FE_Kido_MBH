@@ -106,7 +106,7 @@ export default function OrderDetailModal({ orderId, onClose }) {
   if (!orderId) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div className="safe-modal fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
       <div className="w-full max-w-5xl bg-[#f8fafc] rounded-3xl overflow-hidden shadow-2xl flex flex-col my-8 border border-white/20">
         
         {/* HEADER */}

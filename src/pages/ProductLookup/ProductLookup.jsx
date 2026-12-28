@@ -26,7 +26,7 @@ export default function ProductLookup() {
     } catch (failure) { setInputError(failure.message); return false; }
   };
   const error = inputError || (reference && !isLookupReference(reference) ? "ID hoặc mã lô trên đường dẫn không hợp lệ." : query.error);
-  return <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
+  return <main className="safe-page min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
     <div className={`mx-auto space-y-6 ${productView ? "max-w-xl" : "max-w-6xl"}`}>
       {!productView && <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
         <div className="mb-6 flex items-start gap-3"><span className="rounded-xl bg-indigo-50 p-3 text-indigo-600"><ScanLine size={26} /></span><div><h1 className="text-2xl font-bold tracking-tight text-slate-900">Truy xuất sản phẩm</h1><p className="mt-1 text-sm leading-6 text-slate-500">Nhập ID lô hoặc quét QR để tra cứu nguồn gốc sản phẩm.</p></div></div>

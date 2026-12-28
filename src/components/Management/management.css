@@ -15,7 +15,7 @@
 }
 
 .erp-page {
-  width: 100%; max-width: 1800px; min-height: calc(100vh - 64px);
+  width: 100%; max-width: 1800px; min-height: calc(100vh - 64px - var(--safe-top, 0px) - var(--safe-bottom, 0px));
   margin-inline: auto; padding: 12px; color: var(--erp-text); background: var(--erp-bg);
 }
 .erp-content { width: 100%; max-width: none; padding: 0; margin-inline: auto; }

@@ -11,7 +11,7 @@ export default function ScheduleImportModal({
   if (!rows) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
+    <div className="safe-modal fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
       <div
         role="dialog"
         aria-modal="true"

@@ -32,7 +32,7 @@ export default function FefoLotPicker({ productId, quantity, unitId, stockId, on
   });
   const valid = data && !invalid && total <= data.availableQuantity + 0.00005 && Math.abs(total - data.requestedQuantity) < 0.00005;
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/40 p-4">
+    <div className="safe-modal fixed inset-0 z-[150] flex items-center justify-center bg-black/40 p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="fefo-title" className="max-h-[90vh] w-full max-w-4xl space-y-4 overflow-auto rounded-2xl bg-white p-6 text-gray-900 shadow-xl">
         <div className="flex items-start justify-between gap-4">
           <div><h2 id="fefo-title" className="text-xl font-bold">Gợi ý chọn lô</h2><p className="mt-1 text-sm text-gray-600">Ưu tiên hạn dùng sớm, cùng hạn ưu tiên ngày tạo lô trước; lô không có hạn dùng xếp cuối. Chỉ dùng lô còn hạn và còn tồn.</p></div>

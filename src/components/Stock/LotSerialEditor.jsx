@@ -16,7 +16,7 @@ export default function LotSerialEditor({ item, onApply, onClose }) {
     onApply(next);
   }
   return createPortal(
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4">
+    <div className="safe-modal fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="lot-serial-editor-title" className="max-h-[90vh] w-full max-w-2xl space-y-4 overflow-auto rounded-2xl bg-white p-5 text-gray-900 shadow-xl">
         <header className="flex items-start justify-between gap-4">
           <div><h2 id="lot-serial-editor-title" className="text-lg font-bold">Serial trong lô</h2><p className="mt-1 text-sm text-gray-600">{item.name} · <span className="break-all font-mono">{item.lotCode || 'Chưa có mã lô'}</span></p></div>

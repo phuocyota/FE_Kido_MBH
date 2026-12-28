@@ -48,7 +48,7 @@ export default function QuickMaterialImportModal({ shortages, onClose, onImporte
     return () => { document.body.style.overflow = previous; };
   }, []);
   return createPortal(
-    <div className="fixed inset-0 z-[150] flex items-center justify-center bg-black/40 p-3 sm:p-5">
+    <div className="safe-modal [--pad:0.75rem] sm:[--pad:1.25rem] fixed inset-0 z-[150] flex items-center justify-center bg-black/40 p-3 sm:p-5">
       <section role="dialog" aria-modal="true" aria-labelledby="quick-import-title" className="max-h-[94vh] w-full max-w-[1800px] overflow-auto rounded-2xl bg-white text-gray-900 shadow-xl">
         <header className="flex items-start justify-between gap-4 border-b border-gray-200 p-4">
           <div><h2 id="quick-import-title" className="text-xl font-bold">Nhập nhanh nguyên liệu còn thiếu</h2><p className="mt-1 text-sm text-gray-500">Đã chọn sẵn nguyên liệu và lượng thiếu. Kiểm tra số lượng, đơn giá; chọn nhà cung cấp và bổ sung thông tin lô, hạn sử dụng trước khi lưu.</p></div>

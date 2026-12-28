@@ -193,7 +193,7 @@ const handleSave = async () => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
+    <div className="safe-modal safe-form fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
 
       <div className="w-full max-w-[680px] max-h-[90vh] bg-white rounded-2xl overflow-y-auto shadow-xl">
 
@@ -229,7 +229,7 @@ const handleSave = async () => {
 
         </div>
 
-        <div className="p-6">
+        <div className="safe-form-body p-6">
 
           <h3 className="font-semibold text-lg mb-4">
             Chọn ca làm việc

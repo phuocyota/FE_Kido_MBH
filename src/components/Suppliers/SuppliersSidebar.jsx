@@ -205,7 +205,7 @@ export default function SuppliersSidebar({
 )}
 
             {showCustomDate && (
-              <div className="fixed inset-x-2 top-24 z-[9999] lg:absolute lg:inset-auto lg:left-full lg:top-1/2 lg:-translate-y-1/2 lg:ml-4">
+              <div className="safe-calendar fixed inset-x-2 top-24 z-[9999] lg:absolute lg:inset-auto lg:left-full lg:top-1/2 lg:-translate-y-1/2 lg:ml-4">
                 <CustomDatePopup
                   onClose={() => setShowCustomDate(false)}
                   onApply={(range) => {
