@@ -1,0 +1,88 @@
+ĐIỀU KIỆN VÀ ĐIỀU KHOẢN SỬ DỤNG DỊCH VỤ HỖ TRỢ THU HỘ THÔNG QUA TRÍCH NỢ TỰ ĐỘNG 
+
+Điều 1. Phạm vi điều khoản
+1. Điều kiện và Điều khoản này quy định việc sử dụng dịch vụ hỗ trợ thu hộ thông qua việc Trích nợ tự động từ tài khoản thanh toán mở tại Ngân hàng hợp tác để thanh toán các nghĩa vụ tài chính cho Đối tác/Đơn vị chấp nhận thanh toán (sau đây gọi tắt là “Dịch vụ”).
+2. Dịch vụ được triển khai trên cơ sở hợp tác giữa Công ty Cổ phần Thanh toán Điện tử VNPT (VNPT EPAY), Ngân hàng hợp tác và các Đối tác/Đơn vị chấp nhận thanh toán (“ĐVCNTT”), nhằm hỗ trợ t Khách hàng thanh toán tự động/định kỳ/theo kỳ hạn cho ĐVCNTT.
+3. Bằng việc đăng ký và/hoặc sử dụng Dịch vụ, Khách hàng xác nhận đã đọc, hiểu, hoàn toàn đồng ý với toàn bộ Điều khoản và Điều kiện này cũng như các nội dung cập nhật, điều chỉnh liên quan. Điều khoản và Điều kiện này là cấu thành một thỏa thuận pháp lý giữa Khách hàng và VNPT EPAY.
+4. Việc ủy quyền trích nợ có hiệu lực kể từ thời điểm đăng ký/liên kết được xác nhận thành công đến khi Khách hàng chủ động huỷ đăng ký Dịch vụ theo quy định, tài khoản thanh toán liên kết không đủ điều kiện liên kết, hoặc thỏa thuận hợp tác/cung cấp Dịch vụ giữa các bên chấm dứt theo thông báo
+
+Điều 2. Giải thích thuật ngữ
+	•	Khách hàng: là cá nhân hoặc tổ chức sử dụng sản phẩm/dịch vụ cung cấp bởi ĐVCNTT đồng thời đăng ký sử dụng dịch vụ trích nợ tự động từ từ Tài khoản thanh toán tại Ngân hàng thông qua hệ thống của VNPT EPAY để thanh toán các nghĩa vụ tài chính phát sinh liên quan cho ĐVCNTT. Khách hàng phải có đầy đủ năng lực hành vi dân sự (đối với cá nhân), hoặc tư cách pháp nhân/năng lực hành vi dân sự của người đại diện hợp pháp (đối với tổ chức), cam kết tuân thủ pháp luật và các điều kiện sử dụng Dịch vụ do ĐVCNTT và VNPT EPAY quy định.
+	•	Đối tác/ Đơn Vị Chấp Nhận Thanh Toán (ĐVCNTT) là tổ chức, cá nhân cung cấp hàng hóa, dịch vụ chấp nhận thanh toán hàng hóa, dịch vụ bằng phương tiện thanh toán không dùng tiền mặt thông qua một hoặc một số dịch vụ theo thỏa thuận hoặc hợp đồng bằng văn bản ký kết với VNPT EPAY.
+	•	VNPT EPAY: là Công ty Cổ phần Thanh toán Điện tử VNPT, đơn vị cung ứng dịch vụ trung gian thanh toán, hoạt động theo Giấy phép cung ứng dịch vụ trung gian thanh toán số 05/GP-NHNN do Ngân hàng nhà nước Việt Nam cấp ngày 22/01/2026, thực hiện vai trò hỗ trợ thu hộ thông qua kết nối, truyền dẫn thông tin/yêu cầu trích nợ hợp lệ tới Ngân hàng, xử lý dữ liệu giao dịch và đối soát theo thỏa thuận với Ngân hàng và ĐVCNTT.
+	•	Ngân hàng hợp tác/ Ngân hàng: là tổ chức tín dụng nơi Khách hàng mở tài khoản thanh toán, có thỏa thuận hợp tác cung ứng dịch vụ hỗ trợ thu hộ qua đăng ký trích nợ tự động với VNPT EPAY, và thực hiện trích nợ theo yêu cầu hợp lệ do VNPT EPAY gửi trên cơ sở ủy quyền của Khách hàng.
+	•	Tài khoản ngân hàng liên kết: là tài khoản thanh toán do Khách hàng là chủ sở hữu và đã đồng ý liên kết với hệ thống quản lý khách hàng của ĐVCNTT, theo đó, Khách hàng ủy quyền cho VNPT EPAY được gửi đề nghị Trích nợ tự động cho Ngân hàng hợp tác được phép trích nợ trên số dư của Tài khoản ngân hàng liên kết này để thanh toán các nghĩa vụ tài chính hợp lệ với ĐVCNTT, cũng như các khoản phí phát sinh với các Bên liên quan khi sử dụng Dịch vụ.
+	•	Dịch vụ hỗ trợ thu hộ qua Trích nợ tự động/Dịch vụ: là giải pháp thuộc dịch vụ hỗ trợ thu hộ, chi hộ do VNPT EPAY cung cấp thông qua việc thỏa thuận với Ngân hàng hợp tác, theo đó VNPT EPAY thực hiện kết nối, truyền dẫn, xử lý dữ liệu giao dịch và đối soát giữa các bên để Khách hàng của ĐVCNTT thực hiện thanh toán định kỳ hoặc theo kỳ hạn các hóa đơn sản phẩm/dịch vụ/các khoản phải nộp từ tài khoản thanh toán của Khách hàng (thông qua Ngân hàng hợp tác thực hiện trích nợ trên cơ sở ủy quyền hợp lê của Khách hàng) đồng thời hỗ trợ ĐVCNTT quản lý các khoản phải thu. .
+	•	Ngày làm việc: là các ngày từ thứ Hai đến thứ Sáu trong tuần, trừ các ngày nghỉ lễ, nghỉ bù theo quy định của Nhà nước. 
+
+Điều 3. Đăng ký và Ủy quyền sử dụng Dịch vụ
+	•	Khách hàng thực hiện đăng ký liên kết/sử dụng Dịch vụ thông qua ứng dụng, website hoặc các kênh hợp lệ do ĐVCNTT và/hoặc VNPT EPAY cung cấp.
+	•	Khi đăng ký Dịch vụ, Khách hàng phải cung cấp chính xác, đầy đủ, trung thực các thông tin theo yêu cầu của VNPT EPAY liên quan đến thông tin định danh, thông tin tài khoản ngân hàng, thông tin liên hệ, và thông tin khác liên quan đến dịch vụ sử dụng, bao gồm nhưng không giới hạn bởi: Tên đầy đủ; số căn cước công dân/hộ chiếu (nếu có) với Khách hàng cá nhân hoặc Mã số doanh nghiệp với Khách hàng doanh nghiệp; số tài khoản ngân hàng, tên ngân hàng; Mã Hợp đồng; Số điện thoại; Email (nếu có); Mã số thuế (nếu có) và cập nhật kịp thời ngay khi có sự thay đổi.  VNPT EPAY có quyền từ chối cung cấp Dịch vụ trong trường hợp thông tin cung cấp không đầy đủ, không hợp lệ hoặc có dấu hiệu gian lận.
+	•	Khách hàng cam kết đảm bảo và chịu mọi trách nhiệm trước VNPT EPAY/ĐVCNTT và trước pháp luật về tính chính xác, đầy đủ, hợp pháp của thông tin đã cung cấp; trường hợp cung cấp sai, thiếu, chậm trễ thông tin hoặc có cơ sở xác định thông tin cung cấp là giả mạo, gian lận dẫn đến thiệt hại và/hoặc vi phạm quy định của pháp luật, Khách hàng phải tự chịu trách nhiệm và bồi thường toàn bộ thiệt hại phát sinh cho VNPT EPAY/ ĐVCNTT và/hoặc bên thứ ba liên quan (nếu có).
+	•	Khách hàng cam kết rằng Tài khoản ngân hàng liên kết là hợp pháp, thuộc sở hữu Khách hàng, và Khách hàng có toàn quyền định đoạt, sử dụng số tiền trong tài khoản đó, không thuộc bất kỳ trường hợp bị hạn chế, phong tỏa hoặc tranh chấp tại thời điểm đăng ký và trong suốt quá trình sử dụng Dịch vụ.
+	•	Bằng việc xác nhận đăng ký Dịch vụ và hoàn tất xác thực theo quy trình, Khách hàng đồng ý và ủy quyền cho:
+(i) VNPT EPAY: thay mặt Khách hàng gửi/chuyển tiếp yêu cầu, thông tin đăng ký Dịch vụ tới Ngân hàng, trên cơ sở dữ liệu/yêu cầu thanh toán từ ĐVCNTT (bao gồm yêu cầu trích nợ để thu phí đăng ký Dịch vụ); Tiếp nhận, xử lý và đối soát thông tin giao dịch liên quan đến việc trích nợ tự động. 
+(ii) Ngân hàng: Thực hiện ghi nợ (trích tiền) tự động trên số dư của Tài khoản nhân hàng liên kết theo các yêu cầu trích nợ hợp lệ được gửi qua hệ thống của VNPT EPAY (theo từng giao dịch phát sinh, theo kỳ hạn hoặc định kỳ) để thanh toán các nghĩa vụ tài chính hợp lệ của Khách hàng đối với ĐVCNTT và các khoản phí dịch vụ hợp lệ (nếu có) 
+Phạm vi ủy quyền nêu trên được hiểu là bao trùm toàn bộ các nghĩa vụ thanh toán hợp lệ phát sinh giữa Khách hàng và ĐVCNTT trong thời gian Dịch vụ còn hiệu lực, và có giá trị cho đến khi Khách hàng hoàn tất thủ tục hủy đăng ký/sử dụng Dịch vụ theo quy định.
+	•	Phí Đăng ký dịch vụ 
+(i) Đối với Khách hàng đăng ký sử dụng Dịch vụ thông qua tài khoản thanh toán mở tại Ngân hàng TMCP Quân đội (MB): Mức phí đăng ký Dịch vụ là 1.100 VNĐ/lần đăng ký thành công. Mức phí này chỉ tính 01 lần duy nhất cho lần đăng ký đầu tiên. 
+(ii) Khách hàng xác nhận đã được thông báo đầy đủ về mức phí, mục đích thu phí và phương thức thanh toán trước khi xác nhận đồng ý. Việc thu phí chỉ được thực hiện trên cơ sở Khách hàng đã chấp thuận và ủy quyền hợp lệ cho VNPT EPAYvà/hoặc Ngân hàngthực hiện trích nợ khoản phí nêu trên.
+Điều 4. Duy trì, tạm ngừng và hủy dịch vụ 
+1. Khách hàng có trách nhiệm duy trì Tài khoản ngân hàng liên kết đăng ký Dịch vụ ở trạng thái hoạt động hợp lệ và đảm bảo có đủ số dư khả dụng đủ để thực hiện trích nợ đúng giá trị giao dịch và đúng hạn. Trường hợp tài khoản không đủ số dư hoặc không đủ điều kiện giao dịch, việc trích nợ có thể không thực hiện được và mọi hậu quả phát sinh Khách hàng tự chịu trách nhiệm.
+2. Khách hàng có thể hủy đăng ký Dịch vụ bất kỳ lúc nào theo quy trình do VNPT EPAY và/hoặc ĐVCNTT quy định. Việc hủy chỉ có hiệu lực sau khi được hệ thống xác nhận và không làm ảnh hưởng đến các nghĩa vụ thanh toán đã phát sinh hoặc các giao dịch hợp lệ đã được khởi tạo/xử lý trước trước thời điểm hủy có hiệu lực. Trường hợp Khách hàng hủy Dịch vụ và có nhu cầu sử dụng lại, Khách hàng phải thực hiện thủ tục đăng ký mới.
+3. VNPT EPAY/ĐVCNTT có quyền tạm ngừng, hạn chế hoặc từ chối cung cấp Dịch vụ trong trường hợp phát hiện dấu hiệu vi phạm, bất thường, gian lận, theo yêu cầu của cơ quan có thẩm quyền hoặc trong các trường hợp cần thiết để đảm bảo an toàn hệ thống và tuân thủ quy định pháp luật..
+Điều 5. Quyền & nghĩa vụ của các bên
+5.1. Quyền & nghĩa vụ của Khách hàng
+	•	Cam kết cung cấp đầy đủ , chính xác, trung thực và kịp thời cập nhật các thông tin, hồ sơ, chứng từ theo yêu cầu của VNPT EPAY/ĐVCNTT hoặc theo quy định của pháp luật.
+	•	Khách hàng đồng ý cho phép VNPT EPAY thực hiện thu phí bằng cách gửi yêu cầu trích nợ từ Tài khoản ngân hàng liên kết tới Ngân hàng hoặc theo các phương thức hợp lệ khác được thông báo.
+	•	Kiểm tra thường xuyên số dư Tài khoản ngân hàng liên kết để đảm bảo duy trì đủ tiền khi thực hiện trích nợ.
+	•	Không thực hiện hành vi gian lận, giả mạo thông tin, sử dụng thẻ hay tài khoản của bên khác để trích nợ.
+	•	Giữ bí mật thông tin tài khoản ngân hàng, thông tin đăng nhập nếu có. VNPT EPAY được miễn trừ mọi nghĩa vụ, trách nhiệm liên quan trong trường hợp Khách hàng bị lộ, lọt thông tin tài khoản ngân hàng/thông tin cá nhân nhạy cảm do bất kỳ lỗi, sơ suất, hành vi chủ quan hay khách quan xuất phát từ phía Khách hàng dẫn đến phát sinh bất kỳ thiệt hại, rủi ro nào mà không do bất kỳ lỗi của VNPT EPAY liên quan đến nghĩa vụ bảo mật thông tin. 
+	•	Không được lợi dụng dịch vụ để thực hiện các giao dịch bị cấm, hành vi rửa tiền, tài trợ khủng bố, trốn thuế hoặc bất kỳ hành vi vi phạm pháp luật khác.
+	•	Phối hợp cung cấp hồ sơ, chứng từ khi VNPT EPAY/ĐVCNTT hoặc cơ quan Nhà nước có thẩm quyền yêu cầu.
+	•	Chịu trách nhiệm bồi thường toàn bộ thiệt hại nếu hành vi của mình gây ảnh hưởng, tổn thất cho VNPT EPAY, ĐVCNTT hoặc bên thứ ba liên quan.
+5.2. Quyền & nghĩa vụ của VNPT EPAY
+	•	Thực hiện gửi yêu cầu trích nợ tự động cho Ngân hàng hợp tác theo thời gian, cách thức đã cam kết.
+	•	Thu phí đăng ký và/hoặc sử dụng Dịch vụ từ ĐVCNTT hoặc Khách hàngtheo biểu phí do VNPT EPAY ban hành và công bố từng thời kỳ. Trường hợp có thay đổi về biểu phí, VNPT EPAY sẽ thực hiện thông báo theo quy định. Việc Khách hàng tiếp tục sử dụng Dịch vụ sau thời điểm áp dụng biểu phí mới được xem là đã chấp thuận nội dung thay đổi. 
+	•	Bảo mật thông tin tài khoản ngân hàng và dữ liệu cá nhân của Khách hàng, chỉ sử dụng cho mục đích thanh toán điện tử giao thông đường bộ và dịch vụ liên quan.
+	•	Xử lý khiếu nại, thắc mắc của Khách hàng về giao dịch trích nợ và các Dịch vụ do VNPT EPAY cung cấp cho Khách hàng.  
+	•	Đảm bảo hệ thống xử lý an toàn, tuân thủ quy định bảo mật thông tin, quy định phòng chống rửa tiền, gian lận.
+	•	VNPT EPAY có quyền tạm ngừng, hạn chế hoặc chấm dứt cung cấp dịch vụ nếu Khách hàng vi phạm các điều khoản này, hoặc khi phát hiện dấu hiệu bất thường, gian lận.
+5.3. Quyền & nghĩa vụ của ĐVCNTT
+	•	Gửi yêu cầu hỗ trợ thu hộ các giao dịch thanh toán của Khách hàng cho VNPT EPAY. 
+	•	Phối hợp với VNPT EPAY trong các tình huống xử lý tranh chấp, khiếu nại.
+
+Điều 6. Hoàn tiền giao dịch
+	•	Khách hàng sẽ được hoàn tiền đối với các giao dịch thu sai, thu thừa theo xác nhận từ VNPT EPAY/ĐVCNTT sau quy trình tra soát giao dịch. 
+	•	Việc hoàn tiền (nếu có) chỉ được thực hiện vào Tài khoản ngân hàng liên kết đã đăng ký Dịch vụ, số tiền hoàn trả bao gồm số tiền gốc và các khoản phí liên quan theo quy định từng dịch vụ. 
+	•	Trong trường hợp Tài khoản ngân hàng không liên kết không khả dụng, giao dịch hoàn tiền sẽ không được thực hiện cho đến khi Khách hàng khắc phục theo hướng dẫn của VNPT EPAY/ ĐVCNTT. Khoản tiền hoàn trả sẽ không bị coi là chậm trả và không phát sinh phạt hay lãi chậm trả trong thời gian này. 
+	•	Thời gian xử lý hoàn tiền: trong vòng 72 giờ làm việc kể từ thời điểm nhận được yêu cầu hợp lệ từ Khách hàng.
+
+Điều 7. Bảo mật thông tin & quyền riêng tư
+	•	VNPT EPAY và ĐVCNTT cam kết bảo mật và tuân thủ quy định của pháp luật về bảo vệ dữ liệu cá nhân đối với các thông tin mà Khách hàng đã cung cấp để sử dụng Dịch vụ, bao gồm bởi thông tin cá nhân, thông tin tài khoản ngân hàng, số tài khoản giao thông, biển số xe. 
+	•	Sử dụng thông tin Khách hàng: Khách hàng đồng ý để VNPT EPAY  xử lý sử dụng và chia sẻ các thông tin cá nhân Khách hàng cho mục đích tối ưu hóa và hỗ trợ trải nghiệm sử dụng Dịch vụ cho Khách hàng, bao gồm nhưng không giới hạn: vận hành, cung cấp Dịch vụ cho Khách hàng, đảm bảo thực thi các chính sách, điều khoản khi sử dụng Dịch vụ tuân thủ các quy định của pháp luật, yêu cầu của cơ quan quản lý nhà nước với hoạt động của VNPT EPAY, thực hiện các thủ tục và yêu cầu pháp lý (trên cơ sở các thông tin mà VNPT EPAY có thể thu thập) để giải quyết các khiếu nại hoặc tranh chấp liên quan đến việc sử dụng Dịch vụ của Khách hàng hoặc các hoạt động khác được pháp luật hiện hành cho phép và/hoặc các mục đích khác theo quy định của VNPT EPAY tại từng thời kỳ và quy định pháp luật hiện hành về xử lý dữ liệu cá nhân. 
+	•	Khách hàng đồng ý và cho phép VNPT EPAY/ ĐVCNTT được quyền chia sẻ các thông tin cần thiết cho các bên thứ ba có liên quan như ngân hàng hợp tác, tổ chức cung cấp dịch vụ hỗ trợ kỹ thuật, đơn vị cung cấp hạ tầng, cơ quan Nhà nước có thẩm quyền… nhằm mục đích thực hiện dịch vụ, xử lý giao dịch, kiểm soát rủi ro, phòng chống gian lận, rửa tiền và theo yêu cầu pháp luật. Để làm rõ, VNPT EPAY/ ĐVCNTT  không chịu trách nhiệm đối với bất kỳ thiệt hại, mất mát nào phát sinh từ việc chia sẻ thông tin nói trên, miễn là việc chia sẻ được thực hiện đúng phạm vi nêu tại điều khoản này và phù hợp với quy định pháp luật hiện hành.VNPT EPAY và ĐVCNTT cam kết tuân thủ luật pháp về bảo vệ dữ liệu cá nhân, quy định phòng chống rửa tiền, chống gian lận, an toàn thông tin.
+	•	VNPT EPAY và/hoặc ĐVCNTT không chịu trách nhiệm nếu Khách hàng tự ý tiết lộ thông tin tài khoản, mật khẩu hoặc để lộ thông tin cho bên thứ ba dẫn đến thiệt hại.
+	•	Thời hạn lưu trữ, phạm vi xử lý dữ liệu và quyền của chủ thể dữ liệu được thực hiện theo quy định pháp luật hiện hành và chính sách bảo mật do VNPT EPAY/ĐVCNTT công bố từng thời kỳ.
+
+
+Điều 9. Trách nhiệm & miễn trừ trách nhiệm
+	•	VNPT EPAY và ĐVCNTT không chịu trách nhiệm nếu trích nợ không thành công trong mọi trường hợp sự cố phát sinh ngoài khả năng kiểm soát hợp lý, bao gồm nhưng không giới hạn: lỗi kỹ thuật từ phía ngân hàng, lỗi đường truyền viễn thông, sự kiện bất khả kháng, hành vi gian lận hoặc bất cẩn từ phía Khách hàng.
+	•	VNPT EPAY và ĐVCNTT không chịu trách nhiệm nếu thông báo/số dư/hóa đơn bị gửi muộn do lỗi của bên thứ ba (ngân hàng, viễn thông, đường truyền).
+	•	VNPT EPAY không chịu trách nhiệm đối với hàng hóa, dịch vụ do ĐVCNTT cung cấp cũng như các tranh chấp phát sinh giữa Khách hàng và ĐVCNTT liên quan đến việc sử dụng hàng hóa, dịch vụ của ĐVCNTT, ngoại trừ trường hợp thu phí theo Dịch vụ này.
+
+Điều 10. Luật điều chỉnh và giải quyết tranh chấp
+	•	Các Điều khoản và Điều kiện của Dịch vụ này và việc thực hiện các điều khoản này sẽ được áp dụng bởi luật pháp của Cộng hòa Xã hội Chủ nghĩa Việt Nam. 
+	•	VNPT EPAY và Khách hàng đồng ý nghiêm chỉnh thực hiện các quy định của Thỏa thuận này và các bản sửa đổi, bổ sung, phụ lục đính kèm (nếu có). Nếu phát sinh tranh chấp trong quá trình thực hiện, hai bên sẽ cùng nhau giải quyết bằng thương lượng hoặc hòa giải. Trường hợp thương lượng hoặc hòa giải không thành, thì một trong các bên có quyền đưa vụ tranh chấp ra Tòa án có thẩm quyền tại Hà Nội để giải quyết. Tất cả các điều khoản và điều kiện của Thỏa thuận này vẫn có hiệu lực sau khi Khách hàng ngừng hoặc chấm dứt Dịch vụ. Ngay cả khi ngừng, chấm dứt sử dụng Dịch vụ, Khách hàng vẫn bị ràng buộc bởi các điều khoản và điều kiện này ở chừng mực liên quan đến quyền và nghĩa vụ của Khách hàng trong thời gian sử dụng Dịch vụ.
+	•	Trường hợp bất kỳ điều khoản nào bị tuyên vô hiệu/không thể thực thi, các điều khoản còn lại vẫn giữ nguyên giá trị pháp lý và hiệu lực thi hành.
+
+11. Hiệu lực pháp lý và điều khoản chung
+	•	Điều khoản này có hiệu lực từ ngày Khách hàng hoàn tất đăng ký Dịch vụ và được VNPT EPAY/ ĐVCNTT xác nhận.
+	•	VNPT EPAY/ ĐVCNTT có quyền chuyển giao quyền, nghĩa vụ hoặc hợp tác với bên thứ ba để thực hiện dịch vụ mà không cần sự đồng ý riêng của Khách hàng với điều kiện bảo đảm quyền lợi hợp pháp của Khách hàng.
+	•	Trong trường hợp cần thiết, VNPT EPAY có toàn quyền thay đổi, chỉnh sửa, bổ sung hoặc lược bỏ bất kỳ nội dung nào trong Điều khoản và Điều kiện này vào bất cứ thời điểm nào theo quyết định của mình hoặc để phù hợp với các quy định của pháp luật Việt Nam, và các thay đổi có hiệu lực ngay khi được đăng tải công khai trên website của VNPT EPAY/ ĐVCNTT theo quy định.
+
+12. Thông tin liên hệ
+Liên lạc với VNPT EPAY: Khách hàng có thể liên lạc với bộ phận hỗ trợ của VNPT EPAY để thực hiện gửi yêu cầu tra soát, khiếu nại, hỗ trợ khác (nếu có) theo một trong các phương thức sau:
+	•	Gọi tới số điện thoại: 19006470
+	•	Gửi email tới địa chỉ support@vnptepay.com.vn
+
