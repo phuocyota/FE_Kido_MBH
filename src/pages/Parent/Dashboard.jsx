@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Bell, Wallet, Utensils, BarChart3, X } from "lucide-react";
-import { useNavigate, useOutletContext } from "react-router-dom";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import toast from "react-hot-toast";
 import { cancelParentOrder } from "../../api/parent";
 import { mapParentStatus } from "../../api/parentData";
@@ -51,12 +51,6 @@ const formatTime = (value) => {
   });
 };
 
-const getProgress = (spent = 0, limit = 0) => {
-  if (!limit) return 0;
-
-  return Math.min(Math.round((spent / limit) * 100), 100);
-};
-
 export default function Dashboard() {
   const navigate = useNavigate();
   const { homeData, loading, error, refreshHome } = useOutletContext();
@@ -81,8 +75,6 @@ export default function Dashboard() {
   const notifications = homeData?.notifications ?? [];
   const todayOrder = homeData?.todayOrder ?? null;
   const recentHistory = homeData?.recentHistory ?? [];
-  const weekStats = homeData?.statistics?.week ?? { spent: 0, limit: 0 };
-  const monthStats = homeData?.statistics?.month ?? { spent: 0, limit: 0 };
   const { debtLimit, availableDebtLimit } = getParentDebt(homeData?.wallet);
   const canCancelTodayOrder =
     todayOrder &&
@@ -111,7 +103,7 @@ export default function Dashboard() {
   return (
     <div className="space-y-6 min-h-full">
       <div className="relative z-10">
-        <h1 className="text-2xl font-bold text-gray-800">Good Morning</h1>
+        <h1 className="text-2xl font-bold text-gray-800">Xin chào phụ huynh</h1>
         {loading && <p className="text-sm text-gray-500 mt-1">Đang tải dữ liệu...</p>}
         {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
       </div>
@@ -185,7 +177,7 @@ export default function Dashboard() {
             <div className="p-2 bg-green-100 rounded-xl">
               <Utensils size={18} className="text-green-600" />
             </div>
-            <p className="font-bold text-gray-800 text-lg">Order hôm nay của con</p>
+            <p className="font-bold text-gray-800 text-lg">Đơn hôm nay của con</p>
           </div>
 
           {todayOrder ? (
@@ -266,7 +258,7 @@ export default function Dashboard() {
           ) : (
             <div className="flex flex-col items-center justify-center py-8 bg-white/40 rounded-2xl border border-dashed border-gray-300">
               <Utensils size={32} className="text-gray-300 mb-2" />
-              <p className="text-sm font-medium text-gray-500">Hôm nay chưa có order</p>
+              <p className="text-sm font-medium text-gray-500">Hôm nay chưa có đơn</p>
             </div>
           )}
         </div>
@@ -319,39 +311,22 @@ export default function Dashboard() {
 
           <div className="flex flex-col gap-3 mb-2">
             <div className="bg-white/60 p-4 rounded-2xl border border-white">
-              <div className="flex justify-between text-sm mb-2">
+              <div className="flex justify-between text-sm">
                 <span className="text-gray-600 font-medium">Tuần này</span>
-                <span className="font-bold text-gray-800">{formatMoney(weekStats.spent)}</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-blue-400 to-indigo-500 h-2.5 rounded-full transition-all duration-1000 ease-out"
-                  style={{ width: `${getProgress(weekStats.spent, weekStats.limit)}%` }}
-                ></div>
-              </div>
-              <div className="flex justify-between text-xs mt-2 text-gray-500 font-medium">
-                <span>0đ</span>
-                <span>{formatMoney(weekStats.limit)}</span>
+                <span className="font-bold text-gray-800">{formatMoney(homeData?.statistics?.week?.spent)}</span>
               </div>
             </div>
 
             <div className="bg-white/60 p-4 rounded-2xl border border-white">
-              <div className="flex justify-between text-sm mb-2">
+              <div className="flex justify-between text-sm">
                 <span className="text-gray-600 font-medium">Tháng này</span>
-                <span className="font-bold text-gray-800">{formatMoney(monthStats.spent)}</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-purple-400 to-pink-500 h-2.5 rounded-full transition-all duration-1000 ease-out"
-                  style={{ width: `${getProgress(monthStats.spent, monthStats.limit)}%` }}
-                ></div>
-              </div>
-              <div className="flex justify-between text-xs mt-2 text-gray-500 font-medium">
-                <span>0đ</span>
-                <span>{formatMoney(monthStats.limit)}</span>
+                <span className="font-bold text-gray-800">{formatMoney(homeData?.statistics?.month?.spent)}</span>
               </div>
             </div>
           </div>
+          <Link to="/spending-limit" className="inline-block py-2 text-sm font-semibold text-blue-700 hover:underline">
+            Hạn mức chi tiêu
+          </Link>
         </div>
       </div>
     </div>

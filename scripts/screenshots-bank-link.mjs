@@ -47,7 +47,9 @@ async function mock(route) {
   switch (method + " " + path) {
     case "GET /parent/home": return reply(home);
     case "GET /auto-debit/accounts/me": return reply(linked ? account : null);
-    case "POST /auto-debit/accounts": return reply({ ...challenge, status: "PENDING_OTP" });
+    case "POST /auto-debit/accounts":
+      assert.equal(request.postDataJSON().cardType, "0");
+      return reply({ ...challenge, status: "PENDING_OTP" });
     case "POST /auto-debit/accounts/mb-01/confirm":
       if (request.postDataJSON().otp === "000000") return reply(null, 400, "EPAY 13: Mã OTP đã hết hạn.");
       linked = true;
@@ -150,7 +152,7 @@ try {
   await page.waitForURL("**/bank-link");
 
   // Keep the fee and submit button clear of the floating menu.
-  await resize(1220);
+  await resize(1140);
   await shot("02-form-empty", page.locator('input[name="sourceNumber"]'));
   await fill();
   await shot("03-form-filled", page.locator('input[name="sourceNumber"]'));
@@ -170,7 +172,7 @@ try {
   await shot("05-otp", heading("Xác nhận liên kết"));
   await otp.fill("000000");
   await submit.click();
-  await resize(1260);
+  await resize(1180);
   await shot("06-otp-error-expired", page.getByRole("alert").filter({ hasText: "EPAY 13" }));
   await fill();
   await acceptTerms();

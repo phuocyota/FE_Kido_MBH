@@ -7,6 +7,19 @@ export const getParentHome = async () => {
   return res?.data ?? res;
 };
 
+export const getSpendingLimit = async (signal) => {
+  const res = await apiRequest(API.PARENT.SPENDING_LIMIT, { signal });
+  return res?.data ?? res;
+};
+
+export const updateSpendingLimit = async ({ dailyLimit, monthlyLimit, password }) => {
+  const res = await apiRequest(API.PARENT.SPENDING_LIMIT, {
+    method: "PUT",
+    body: JSON.stringify({ dailyLimit, monthlyLimit, password }),
+  });
+  return res?.data ?? res;
+};
+
 export const getCustomer = async (customerId) => {
   const res = await apiRequest(API.CUSTOMER.DETAIL(customerId));
 

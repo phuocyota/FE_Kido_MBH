@@ -23,6 +23,7 @@ export const API = {
 
   PARENT: {
     HOME: withApiPrefix("/parent/home"),
+    SPENDING_LIMIT: withApiPrefix("/parent/spending-limit"),
   },
 
   CUSTOMER: {

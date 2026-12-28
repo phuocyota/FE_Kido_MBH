@@ -6,7 +6,7 @@ Trích nợ tự động nghĩa là ngân hàng trừ tiền ăn của con trự
 
 Trước khi bắt đầu, phụ huynh cần chuẩn bị:
 
-- Số tài khoản hoặc số thẻ MB.
+- Số tài khoản MB.
 - CCCD của chủ tài khoản.
 - Điện thoại đang dùng số đã đăng ký với MB để nhận mã xác nhận (OTP).
 
@@ -20,7 +20,7 @@ Tại trang chủ trên điện thoại, chạm vào nút tròn có logo **KIDO*
 
 ### 2. Điền thông tin của chủ tài khoản
 
-Ở mục **Liên kết bằng**, chọn **Số tài khoản** hoặc **Số thẻ**, rồi nhập đúng loại số vừa chọn. Điền họ tên chủ tài khoản hoặc chủ thẻ, số CCCD và số điện thoại đúng như đã đăng ký với MB. Có thể bỏ trống ô **Email**.
+Nhập số tài khoản, tên chủ tài khoản, số CCCD và số điện thoại đúng như đã đăng ký với MB. Có thể bỏ trống ô **Email**.
 
 Hai hình dưới đây minh họa biểu mẫu trước và sau khi điền. Phụ huynh hãy dùng thông tin của mình.
 

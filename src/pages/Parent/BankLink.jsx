@@ -12,7 +12,6 @@ import {
 
 const BANK_CODE = "970422";
 const emptyForm = {
-  cardType: "0",
   sourceNumber: "",
   sourceName: "",
   nationalId: "",
@@ -126,9 +125,9 @@ export default function BankLink() {
     const sourceName = form.sourceName.trim();
     const email = form.email.trim();
     if (!accountNumberPattern.test(form.sourceNumber)) {
-      setError("Số tài khoản hoặc số thẻ phải có từ 6 đến 25 ký tự chữ hoặc số.");
+      setError("Số tài khoản phải có từ 6 đến 25 ký tự chữ hoặc số.");
     } else if (!sourceName || sourceName.length > 100) {
-      setError("Tên chủ tài khoản hoặc chủ thẻ phải có từ 1 đến 100 ký tự.");
+      setError("Tên chủ tài khoản phải có từ 1 đến 100 ký tự.");
     } else if (!accountNumberPattern.test(form.nationalId)) {
       setError("Số CCCD phải có từ 6 đến 25 ký tự chữ hoặc số.");
     } else if (!/^[0-9]{9,12}$/.test(form.phoneNumber)) {
@@ -143,7 +142,7 @@ export default function BankLink() {
       void submit(async () => {
         const result = await registerAutoDebitAccount({
           bankCode: BANK_CODE,
-          cardType: form.cardType,
+          cardType: "0",
           sourceNumber: form.sourceNumber,
           sourceName,
           nationalId: form.nationalId,
@@ -178,10 +177,9 @@ export default function BankLink() {
     });
   };
 
-  const sourceLabel = form.cardType === "0" ? "Số tài khoản" : "Số thẻ";
   const fields = [
-    { name: "sourceNumber", label: sourceLabel, maxLength: 25 },
-    { name: "sourceName", label: "Tên chủ tài khoản hoặc chủ thẻ", maxLength: 100 },
+    { name: "sourceNumber", label: "Số tài khoản", maxLength: 25 },
+    { name: "sourceName", label: "Tên chủ tài khoản", maxLength: 100 },
     { name: "nationalId", label: "Số CCCD", maxLength: 25 },
     { name: "phoneNumber", label: "Số điện thoại đăng ký với ngân hàng", maxLength: 12, type: "tel" },
     { name: "email", label: "Email (không bắt buộc)", maxLength: 100, type: "email" },
@@ -322,13 +320,6 @@ export default function BankLink() {
               <p className="text-sm font-medium text-gray-700">
                 Ngân hàng hỗ trợ <span className="ml-2 font-semibold text-gray-800">MB Bank</span>
               </p>
-              <label className="block text-sm font-medium text-gray-700">
-                Liên kết bằng
-                <select name="cardType" value={form.cardType} onChange={updateField} className={inputClass}>
-                  <option value="0">Số tài khoản</option>
-                  <option value="1">Số thẻ</option>
-                </select>
-              </label>
               {fields.map(({ name, label, maxLength, type = "text" }) => (
                 <label key={name} className="block text-sm font-medium text-gray-700">
                   {label}

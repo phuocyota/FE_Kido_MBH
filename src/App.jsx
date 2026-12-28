@@ -11,6 +11,7 @@ const Dashboard = React.lazy(() => import("./pages/Parent/Dashboard"));
 const History = React.lazy(() => import("./pages/Parent/History"));
 const Stats = React.lazy(() => import("./pages/Parent/Stats"));
 const Topup = React.lazy(() => import("./pages/Parent/Topup"));
+const SpendingLimit = React.lazy(() => import("./pages/Parent/SpendingLimit"));
 const BankLink = React.lazy(() => import("./pages/Parent/BankLink"));
 const BankLinkGuide = React.lazy(() => import("./pages/Parent/BankLinkGuide"));
 const Login = React.lazy(() => import("./pages/Parent/Login"));
@@ -57,6 +58,7 @@ const App = () => {
             <Route path="history" element={<History />} />
             <Route path="stats" element={<Stats />} />
             <Route path="topup" element={<Topup />} />
+            <Route path="spending-limit" element={<SpendingLimit />} />
             <Route path="bank-link" element={<BankLink />} />
             <Route path="bank-link/guide" element={<BankLinkGuide />} />
             <Route path="order" element={<Order />} />

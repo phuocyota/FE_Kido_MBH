@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { NavLink, Outlet, useNavigate, useLocation } from "react-router-dom";
-import { Home, History, BarChart, CreditCard, Landmark, Menu, LogOut, UtensilsCrossed, MessageSquare } from "lucide-react";
+import { Home, History, BarChart, CreditCard, Landmark, Gauge, Menu, LogOut, UtensilsCrossed, MessageSquare } from "lucide-react";
 // import { Sparkles } from "lucide-react";
 // Moved to public/images/ to avoid bundling (430KB)
 // const bg = "/images/anh-can-tin-so-2.jpg";
@@ -139,6 +139,7 @@ const [avatarError, setAvatarError] = useState("");
     { name: "Lịch sử", path: "history", icon: History },
     { name: "Thống kê", path: "stats", icon: BarChart },
     { name: "Nạp tiền", path: "topup", icon: CreditCard },
+    { name: "Hạn mức chi tiêu", path: "spending-limit", icon: Gauge },
     { name: "Liên kết ngân hàng", path: "bank-link", icon: Landmark },
   ];
 
@@ -316,6 +317,7 @@ const [avatarError, setAvatarError] = useState("");
                 Đăng xuất
               </span>
               <button
+                aria-label="Đăng xuất"
                 onClick={(e) => {
                   e.stopPropagation();
                   setOpen(false);

@@ -40,7 +40,7 @@ export default function BankLinkGuide() {
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950"><strong>Phí đăng ký là 1.100đ.</strong> Ngân hàng chỉ trừ phí này <strong>một lần</strong>, vào lần đăng ký thành công đầu tiên.</p>
         <p>Trước khi bắt đầu, phụ huynh cần chuẩn bị:</p>
         <ul className="list-disc space-y-2 pl-5 marker:font-semibold marker:text-blue-600">
-          <li>Số tài khoản hoặc số thẻ MB.</li>
+          <li>Số tài khoản MB.</li>
           <li>CCCD của chủ tài khoản.</li>
           <li>Điện thoại đang dùng số đã đăng ký với MB để nhận mã xác nhận (OTP).</li>
         </ul>
@@ -52,10 +52,10 @@ export default function BankLinkGuide() {
         <p>Tại trang chủ trên điện thoại, chạm vào nút tròn có logo <strong>KIDO</strong> ở góc dưới bên phải. Chạm vào <strong>biểu tượng ngân hàng</strong> bên cạnh dòng <strong>Liên kết ngân hàng</strong>, ngay phía trên <strong>Đăng xuất</strong>. Trên máy tính, chọn <strong>Liên kết ngân hàng</strong> ở cột bên trái.</p>
         <Screenshot file="01-home-entry.png" alt="Menu trang chủ với biểu tượng ngân hàng ngay trên nút Đăng xuất" />
         <h3 className="pt-2 text-base font-bold text-blue-700">2. Điền thông tin của chủ tài khoản</h3>
-        <p>Ở mục <strong>Liên kết bằng</strong>, chọn <strong>Số tài khoản</strong> hoặc <strong>Số thẻ</strong>, rồi nhập đúng loại số vừa chọn. Điền họ tên chủ tài khoản hoặc chủ thẻ, số CCCD và số điện thoại đúng như đã đăng ký với MB. Có thể bỏ trống ô <strong>Email</strong>.</p>
+        <p>Nhập số tài khoản, tên chủ tài khoản, số CCCD và số điện thoại đúng như đã đăng ký với MB. Có thể bỏ trống ô <strong>Email</strong>.</p>
         <p>Hai hình dưới đây minh họa biểu mẫu trước và sau khi điền. Phụ huynh hãy dùng thông tin của mình.</p>
-        <Screenshot file="02-form-empty.png" alt="Biểu mẫu liên kết với MB khi chưa điền thông tin" height={2440} />
-        <Screenshot file="03-form-filled.png" alt="Ví dụ điền thông tin bằng số tài khoản MB" height={2440} />
+        <Screenshot file="02-form-empty.png" alt="Biểu mẫu liên kết với MB khi chưa điền thông tin" height={2280} />
+        <Screenshot file="03-form-filled.png" alt="Ví dụ điền thông tin bằng số tài khoản MB" height={2280} />
         <h3 className="pt-2 text-base font-bold text-blue-700">3. Đọc và đồng ý với điều khoản</h3>
         <p>Cuộn xuống cuối biểu mẫu, kiểm tra phí đăng ký rồi chạm vào ô vuông hoặc tên điều khoản màu xanh. <strong>Điều khoản EPAY chỉ hiện khi làm thủ tục liên kết.</strong> Nút <strong>Hướng dẫn</strong> chỉ mở phần hướng dẫn sử dụng.</p>
         <Screenshot file="03b-terms-required.png" alt="Ô đồng ý chưa được đánh dấu nên chưa thể bấm Liên kết ngân hàng" width={660} height={668} />
@@ -69,7 +69,7 @@ export default function BankLinkGuide() {
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950"><strong>Không chia sẻ mã OTP với bất kỳ ai</strong>, kể cả người tự xưng là nhân viên hỗ trợ.</p>
         <Screenshot file="05-otp.png" alt="Màn hình nhập OTP hiển thị số lần nhập và thời gian còn lại" />
         <p>Nếu mã hết hạn hoặc nhập sai hết số lần cho phép, hãy làm lại yêu cầu liên kết từ bước điền thông tin để nhận mã mới.</p>
-        <Screenshot file="06-otp-error-expired.png" alt="Thông báo OTP hết hạn và biểu mẫu để đăng ký lại" height={2520} />
+        <Screenshot file="06-otp-error-expired.png" alt="Thông báo OTP hết hạn và biểu mẫu để đăng ký lại" height={2360} />
         <h3 className="pt-2 text-base font-bold text-blue-700">6. Kiểm tra kết quả</h3>
         <p>Khi thấy <strong>Đã liên kết ngân hàng</strong>, hãy kiểm tra tên chủ tài khoản và bốn số cuối hiển thị bên cạnh <strong>MB Bank</strong>.</p>
         <Screenshot file="07-linked.png" alt="Liên kết thành công với tài khoản MB có bốn số cuối 1234" />
