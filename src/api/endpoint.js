@@ -10,7 +10,7 @@ const withApiPrefix = (path) => {
 
 export const API = {
   AUTH: {
-    LOGIN_STUDENT: `${API_BASE_URL}/auth/login/student`,
+    LOGIN: `${API_BASE_URL}/auth/login`,
   }, 
 
  

@@ -3,12 +3,14 @@ import bg from "../../assets/can-tin-so.png";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import { loginStudent } from "../../api/auth"; 
+import { loginPortal } from "../../api/auth";
+import { saveStudentSession } from "../../utils/ssoHandoff";
+import { transferSession } from "../../utils/ssoPortal";
 
 const logo = "/kido.jpg";
 
 export default function Login() {
-      const [studentId, setStudentId] = useState("");
+      const [username, setUsername] = useState("");
       const [password, setPassword] = useState("");
       const [showPass, setShowPass] = useState(false);
       const [loading, setLoading] = useState(false);
@@ -22,7 +24,7 @@ export default function Login() {
       }, []);
 
       const handleLogin = async () => {
-            if (!studentId || !password) {
+            if (!username.trim() || !password) {
                   toast.error("Vui lòng nhập đầy đủ thông tin");
                   return;
             }
@@ -30,32 +32,25 @@ export default function Login() {
             try {
                   setLoading(true);
 
-                  const res = await loginStudent({
-                        username: studentId,
+                  const data = await loginPortal({
+                        username,
                         password,
                         deviceId: "device-12345",
                   });
 
-                  // console.log("Login response:", res);
-
-                  const data = res?.data;
-
-
-                  if (res?.success && data?.accessToken) {
-                        localStorage.setItem("accessToken", data.accessToken);
-                        // ✅ THÊM DÒNG NÀY
-                        localStorage.setItem("userId", data.userId);
-
-                        toast.success("Đăng nhập thành công 🎉");
-
-                        navigate("/");
-                  } else {
-                        toast.error(res?.message || "Đăng nhập thất bại");
+                  if (data.userType !== "STUDENT") {
+                        const message = transferSession(data);
+                        if (message) toast.error(message);
+                        return;
                   }
 
+                  saveStudentSession(data.userId, data.accessToken);
+                  toast.success("Đăng nhập thành công 🎉");
+                  navigate("/");
             } catch (error) {
-                  console.error(error);
-                  toast.error(error.message);
+                  toast.error(error?.status === 401
+                        ? "Tài khoản hoặc mật khẩu không đúng"
+                        : "Không kết nối được. Vui lòng thử lại.");
             } finally {
                   setLoading(false);
             }
@@ -92,13 +87,13 @@ export default function Login() {
                         {/* INPUT */}
                         <div className="space-y-4">
 
-                              {/* Mã học sinh */}
+                              {/* Mã học sinh hoặc email */}
                               <input
                                     ref={inputRef}
                                     type="text"
-                                    placeholder="Mã học sinh"
-                                    value={studentId}
-                                    onChange={(e) => setStudentId(e.target.value)}
+                                    placeholder="Mã học sinh hoặc email"
+                                    value={username}
+                                    onChange={(e) => setUsername(e.target.value)}
                                     className="w-full px-4 py-3 rounded-xl border border-gray-200 
               focus:ring-2 focus:ring-blue-500 outline-none transition"
                                     onKeyDown={(e) => {

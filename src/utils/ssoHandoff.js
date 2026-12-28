@@ -24,21 +24,28 @@ export function consumeSsoHandoff() {
     if (exp !== undefined && (!Number.isFinite(exp) || exp <= Date.now() / 1000)) return;
 
     const userId = payload.userId ?? data.userId;
-    if (!Number.isFinite(userId) && !(typeof userId === "string" && userId.trim())) return;
-
-    sessionStorage.removeItem("parentOrderCheckout");
-    localStorage.removeItem("parent_branch_id");
-    localStorage.removeItem("parent_advance_limit");
-    const previousId = localStorage.getItem("userId");
-    localStorage.setItem("userId", userId);
-    try {
-      localStorage.setItem("accessToken", data.accessToken);
-    } catch {
-      // Tránh ghép token cũ với học sinh mới khi hết dung lượng.
-      if (previousId === null) localStorage.removeItem("userId");
-      else localStorage.setItem("userId", previousId);
-    }
+    saveStudentSession(userId, data.accessToken);
   } catch {
     // Vẫn khởi động ứng dụng nếu cookie bị hỏng hoặc trình duyệt chặn lưu trữ.
+  }
+}
+
+export function saveStudentSession(userId, accessToken) {
+  if (!Number.isFinite(userId) && !(typeof userId === "string" && userId.trim())) {
+    throw new Error("Mã người dùng không hợp lệ");
+  }
+
+  sessionStorage.removeItem("parentOrderCheckout");
+  localStorage.removeItem("parent_branch_id");
+  localStorage.removeItem("parent_advance_limit");
+  const previousId = localStorage.getItem("userId");
+  localStorage.setItem("userId", userId);
+  try {
+    localStorage.setItem("accessToken", accessToken);
+  } catch (error) {
+    // Tránh ghép token cũ với học sinh mới khi hết dung lượng.
+    if (previousId === null) localStorage.removeItem("userId");
+    else localStorage.setItem("userId", previousId);
+    throw error;
   }
 }
