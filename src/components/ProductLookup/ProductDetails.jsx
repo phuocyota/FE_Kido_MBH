@@ -18,7 +18,7 @@ export default function ProductDetails({ data }) {
       <dl className="space-y-3 text-sm">{model.milestones.map(([label, value]) => <div key={label} className="rounded-xl bg-slate-50 p-3"><dt className="text-slate-500">{label}</dt><dd className="mt-1 whitespace-pre-line font-semibold text-slate-900">{value}</dd></div>)}</dl>
       <dl className="grid gap-4 border-t border-slate-100 pt-5 text-sm sm:grid-cols-2">{[
         ["Nhà cung cấp", origin.supplier?.name], ["Kho", location.stockName], ["Chi nhánh", location.branchName],
-        [model.finished ? "Sản lượng thực tế" : "Số lượng hiện tại", model.quantity == null ? null : `${Number(model.quantity).toLocaleString("vi-VN")} ${product.unit || ""}`],
+        ...(model.finished ? [["Sản lượng thực tế", model.quantity == null ? null : `${Number(model.quantity).toLocaleString("vi-VN")} ${product.unit || ""}`]] : []),
       ].filter(([, value]) => !model.finished || value != null).map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-slate-500">{label}</dt><dd className="mt-1 break-words font-medium text-slate-800">{value || "Chưa ghi nhận"}</dd></div>)}</dl>
       <p className="text-xs leading-5 text-slate-400">Thời gian theo múi giờ Việt Nam (UTC+7). Dữ liệu lấy từ hồ sơ hiện tại.</p>
     </div>

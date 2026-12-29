@@ -335,14 +335,14 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  const sidebarWidth = collapsed ? "lg:w-[76px]" : "lg:w-[264px]";
+  const sidebarWidth = collapsed ? "lg:w-[calc(76px+var(--safe-left))]" : "lg:w-[calc(264px+var(--safe-left))]";
   const contentOffset = collapsed ? "lg:pl-[76px]" : "lg:pl-[264px]";
 
   return (
     <div className="admin-shell min-h-screen bg-[#f3f5f9]">
       {/* ============ DESKTOP SIDEBAR ============ */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 hidden flex-col bg-slate-900 transition-[width] duration-200 lg:flex print:hidden ${sidebarWidth}`}
+        className={`safe-sidebar fixed inset-y-0 left-0 z-40 hidden flex-col bg-slate-900 transition-[width] duration-200 lg:flex print:hidden ${sidebarWidth}`}
       >
         <Brand collapsed={collapsed} />
         <SidebarNav
@@ -368,7 +368,7 @@ export default function AdminLayout({ children }) {
 
       {/* ============ MOBILE / TABLET DRAWER ============ */}
       {openMobile && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="safe-edges fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-slate-950/50 backdrop-blur-[2px]" onClick={() => setOpenMobile(false)} />
           <aside className="relative flex h-full w-[86vw] max-w-[300px] flex-col bg-slate-900 shadow-2xl animate-[admin-slide-in_.2s_ease-out]">
             <div className="flex items-center justify-between pr-3">
@@ -400,7 +400,7 @@ export default function AdminLayout({ children }) {
       {/* ============ MAIN ============ */}
       <div className={`transition-[padding] duration-200 print:pl-0 ${contentOffset}`}>
         {/* TOPBAR */}
-        <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md print:hidden">
+        <header className="safe-header sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-md print:hidden">
           <div className="flex h-16 items-center gap-3 px-3 sm:px-5">
             <button
               type="button"
@@ -454,7 +454,7 @@ export default function AdminLayout({ children }) {
               </button>
 
               {openNotifications && (
-                <div className="absolute right-[-52px] top-full z-50 mt-2 w-[calc(100vw-24px)] max-w-[400px] sm:right-0">
+                <div className="safe-menu absolute right-[-52px] top-full z-50 mt-2 w-[calc(100vw-24px)] max-w-[400px] sm:right-0">
                   <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
                     <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                       <div>
@@ -552,7 +552,7 @@ export default function AdminLayout({ children }) {
               </button>
 
               {openUser && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
+                <div className="safe-menu absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10">
                   <div className="border-b border-slate-100 px-4 py-3">
                     <div className="truncate font-semibold text-slate-900">{user.fullName || "Admin"}</div>
                     <div className="mt-0.5 truncate text-xs text-slate-500">{user.email || user.role || ""}</div>
@@ -607,7 +607,7 @@ export default function AdminLayout({ children }) {
         />
       )}
       {shortageNotification && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4">
+        <div className="safe-modal fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-4">
           <section
             role="dialog"
             aria-modal="true"

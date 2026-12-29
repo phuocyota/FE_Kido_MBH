@@ -23,7 +23,7 @@ test('public API accepts the finished-good response with unit and lifecycle inst
   finally { globalThis.fetch = originalFetch; }
 });
 
-test('finished and ingredient models use their own dates and quantities', () => {
+test('models keep their own dates and expose only production output', () => {
   const model = productLookupModel(finished);
   assert.equal(model.finished, true);
   assert.equal(model.quantity, '1.0000');
@@ -35,7 +35,7 @@ test('finished and ingredient models use their own dates and quantities', () => 
   assert.ok(!JSON.stringify(model.milestones).includes('hidden-ingredient'));
   const ingredient = productLookupModel({ product: { name: 'Chả' }, lot: { quantity: 0, status: 'AVAILABLE', manufacturedAt: '2026-10-20', expiresAt: '2026-10-27' } });
   assert.equal(ingredient.finished, false);
-  assert.equal(ingredient.quantity, 0);
+  assert.equal(ingredient.quantity, undefined);
   assert.equal(ingredient.milestones.length, 3);
   assert.equal(ingredient.milestones[0][1], '20/10/2026 (chưa có giờ)');
 });

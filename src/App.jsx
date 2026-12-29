@@ -58,7 +58,7 @@ const Vending = React.lazy(() => import("./pages/Vending"));
 const App = () => {
   return (
     <>
-      <Toaster position="top-right" />
+      <Toaster position="top-right" containerClassName="safe-toasts" />
 
       <Routes>
         {/* LOGIN (KHÔNG CÓ HEADER) */}

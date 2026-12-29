@@ -36,7 +36,7 @@ export default function Login() {
   return (
 <div
   className="
-    min-h-screen
+    safe-login min-h-screen
     flex
     items-center
     justify-center
@@ -54,6 +54,7 @@ export default function Login() {
       {/* CARD */}
 <div
   className="
+    safe-login-card
     relative
     z-10
     bg-white/95
@@ -68,7 +69,7 @@ export default function Login() {
 >
         {/* LOGO TRÒN */}
         <div className="flex flex-col items-center mb-6">
-          <div className="w-20 h-20 rounded-full overflow-hidden shadow">
+          <div className="safe-login-logo w-20 h-20 rounded-full overflow-hidden shadow">
             <img
               src={logo}
               alt="kido"

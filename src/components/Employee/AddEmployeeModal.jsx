@@ -187,7 +187,7 @@ export default function AddEmployeeModal({
   const currentWeekData = weeks.find(w => w.week === currentWeek) || { days: [] };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-2 md:p-4">
+    <div className="safe-modal safe-form [--pad:0.5rem] md:[--pad:1rem] fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-2 md:p-4">
 
       {/* MODAL */}
       <div className="w-full max-w-[1150px] bg-[#f5f5f5] rounded-[28px] overflow-hidden shadow-2xl">
@@ -208,7 +208,7 @@ export default function AddEmployeeModal({
         </div>
 
         {/* BODY */}
-        <div className="p-3 md:p-5 max-h-[82vh] overflow-y-auto">
+        <div className="safe-form-body p-3 md:p-5 max-h-[82vh] overflow-y-auto">
 
            
           {/* TAB */}

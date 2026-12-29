@@ -101,7 +101,7 @@ const [selectedYear, setSelectedYear] = useState(
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="safe-modal safe-form fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
 
       <div className="w-full max-w-[700px] bg-white rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95">
 
@@ -124,7 +124,7 @@ const [selectedYear, setSelectedYear] = useState(
 
         {/* Body */}
 
-        <div className="p-6 space-y-5">
+        <div className="safe-form-body p-6 space-y-5">
 
           {/* Kỳ hạn trả lương */}
 

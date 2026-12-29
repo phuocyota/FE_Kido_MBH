@@ -1,23 +1,19 @@
 import React, { useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, Boxes, CalendarDays, ChefHat, ClipboardList, History, MapPin, PackageOpen, Truck } from "lucide-react";
+import { Boxes, CalendarDays, ChefHat, ClipboardList, History, MapPin, PackageOpen, Truck } from "lucide-react";
 import { lookupDate, lookupImage } from "./lookupHelpers";
-import { lookupNumber, lookupValues } from "./lookupPresentation";
+import { lookupNumber, lookupValues, visibleLookupFields } from "./lookupPresentation";
 import LookupFieldList from "./LookupFieldList";
 import LookupSection from "./LookupSection";
 import { productLookupModel } from "./productLookupModel";
 
 export default function ProductProfile({ data }) {
-  const { product, lot = {}, origin = {}, location = {}, quantities = {} } = data;
+  const { product, lot = {}, origin = {}, location = {} } = data;
   const model = productLookupModel(data);
   const metrics = model.finished ? [
     ["Sản lượng thực tế", lookupNumber(model.quantity, product.unit), Boxes, "text-indigo-600 bg-indigo-50"],
     ["Nguyên liệu đầu vào", `${model.inputs.length} loại`, PackageOpen, "text-emerald-600 bg-emerald-50"],
     ["Chế biến", lookupValues[data.production?.status] || "Chưa ghi nhận", ChefHat, "text-amber-600 bg-amber-50"],
-  ] : [
-    ["Tổng nhập", lookupNumber(quantities.inbound, product.unit), ArrowDownLeft, "text-emerald-600 bg-emerald-50"],
-    ["Tổng xuất", lookupNumber(quantities.outbound, product.unit), ArrowUpRight, "text-amber-600 bg-amber-50"],
-    ["Tồn hiện tại", lookupNumber(quantities.balance ?? lot.quantity, product.unit), Boxes, "text-indigo-600 bg-indigo-50"],
-  ];
+  ] : null;
   const [failedImage, setFailedImage] = useState("");
   const image = lookupImage(data.imageUrl || product.imageUrl);
   const { name: _name, ...productFields } = product;
@@ -44,22 +40,22 @@ export default function ProductProfile({ data }) {
       </div>
       <dl className="grid gap-4 border-t border-slate-100 bg-slate-50/60 p-5 sm:grid-cols-3 sm:p-6">{model.milestones.map(([label, value]) => <div key={label}><dt className="flex items-center gap-1.5 text-xs text-slate-500"><CalendarDays size={14} />{label}</dt><dd className="mt-2 whitespace-pre-line text-sm font-semibold leading-6 text-slate-900">{value}</dd></div>)}</dl>
     </section>
-    <div className="grid gap-3 sm:grid-cols-3">{metrics.map((metric) => { const [label, value, Icon, tone] = metric; return <div key={label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"><span className={`mb-3 inline-flex rounded-xl p-2.5 ${tone}`}><Icon size={20} /></span><p className="text-xs text-slate-500">{label}</p><p className="mt-2 break-words text-xl font-bold text-slate-900">{value}</p></div>; })}</div>
+    {metrics && <div className="grid gap-3 sm:grid-cols-3">{metrics.map((metric) => { const [label, value, Icon, tone] = metric; return <div key={label} className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm"><span className={`mb-3 inline-flex rounded-xl p-2.5 ${tone}`}><Icon size={20} /></span><p className="text-xs text-slate-500">{label}</p><p className="mt-2 break-words text-xl font-bold text-slate-900">{value}</p></div>; })}</div>}
     <LookupSection title="Thông tin sản phẩm" icon={PackageOpen}><LookupFieldList data={productFields} /></LookupSection>
     {!model.finished && <div className="grid items-start gap-5 md:grid-cols-2">
-      <LookupSection title="Nguồn nhập và nhà cung cấp" icon={Truck}><LookupFieldList data={origin} /></LookupSection>
+      <LookupSection title="Nguồn nhập và nhà cung cấp" icon={Truck}><LookupFieldList data={origin} parentKey="origin" /></LookupSection>
       <LookupSection title="Kho và chi nhánh" icon={MapPin}><LookupFieldList data={location} /></LookupSection>
     </div>}
     {model.finished ? <>
       <LookupSection title="Thông tin chế biến" icon={ChefHat}><LookupFieldList data={data.production} /></LookupSection>
       <LookupSection title="Nguyên liệu đã sử dụng" icon={PackageOpen}><LookupFieldList data={model.inputs} /></LookupSection>
-    </> : <LookupSection title="Thông tin lô hàng" icon={ClipboardList}><LookupFieldList data={{ ...lotFields, purchasedAt: data.purchasedAt || origin.purchasedAt, movementCount: quantities.movementCount }} /></LookupSection>}
+    </> : <LookupSection title="Thông tin lô hàng" icon={ClipboardList}><LookupFieldList data={{ ...lotFields, purchasedAt: data.purchasedAt || origin.purchasedAt }} /></LookupSection>}
     <LookupSection title="Dòng thời gian" icon={History}>
       {timeline.length ? <ol className="ml-2 border-l-2 border-indigo-100">{timeline.map((event, index) => <li key={index} className="relative pb-6 pl-5 last:pb-0">
         <span className="absolute -left-[7px] top-1 h-3 w-3 rounded-full border-2 border-white bg-indigo-500" />
         <p className="text-sm font-semibold text-slate-900">{lookupValues[event.type] || "Sự kiện truy xuất"}</p>
         <p className="mt-1 text-xs text-slate-500">{lookupDate(event.type === "EXPIRY_DATE" && event.detail?.expiresAt ? event.detail.expiresAt : event.at)}</p>
-        {event.detail && <details className="mt-3 rounded-xl bg-slate-50 p-3"><summary className="cursor-pointer text-xs font-semibold text-indigo-600">Xem chi tiết</summary><div className="pt-4"><LookupFieldList data={event.detail} /></div></details>}
+        {visibleLookupFields(event.detail, "detail").length > 0 && <details className="mt-3 rounded-xl bg-slate-50 p-3"><summary className="cursor-pointer text-xs font-semibold text-indigo-600">Xem chi tiết</summary><div className="pt-4"><LookupFieldList data={event.detail} parentKey="detail" /></div></details>}
       </li>)}</ol> : <p className="text-sm text-slate-400">Chưa ghi nhận sự kiện truy xuất.</p>}
     </LookupSection>
     <LookupSection title="Sử dụng trong sản xuất" icon={ChefHat}><LookupFieldList data={data.consumption || null} /></LookupSection>

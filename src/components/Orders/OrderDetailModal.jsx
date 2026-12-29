@@ -3,6 +3,7 @@ import { X, Calendar, User, DollarSign, Tag, FileText, CheckCircle2, AlertCircle
 import toast from "react-hot-toast";
 import { orderApi } from "../../api";
 import OrderStatusLogsDrawer from "./OrderStatusLogsDrawer";
+import OrderTraceCodes from "./OrderTraceCodes";
 import OrderProductTraceModal from "./OrderProductTraceModal";
 
 const mapStatusToVN = (statusNum) => {
@@ -106,8 +107,8 @@ export default function OrderDetailModal({ orderId, onClose }) {
   if (!orderId) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-5xl bg-[#f8fafc] rounded-3xl overflow-hidden shadow-2xl flex flex-col my-8 border border-white/20">
+    <div className="safe-modal fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+      <div className="w-full max-w-5xl bg-[#f8fafc] rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-full min-w-0 border border-white/20">
         
         {/* HEADER */}
         <div className="flex items-center justify-between px-6 py-5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md">
@@ -281,6 +282,8 @@ export default function OrderDetailModal({ orderId, onClose }) {
                 </table>
               </div>
             </div>
+
+            {order.items?.length > 0 && <OrderTraceCodes orderId={order.id} items={order.items} />}
 
             {/* PAYMENT HISTORY & TOTALS */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

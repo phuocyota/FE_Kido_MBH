@@ -9,7 +9,7 @@ export function productLookupModel(data) {
   return {
     finished,
     status: data.status || lot.status,
-    quantity: finished ? data.production?.actualQuantity : lot.quantity,
+    quantity: finished ? data.production?.actualQuantity : undefined,
     inputs,
     milestones: finished ? [
       ["In stock · Nhập kho nguyên liệu", stock],

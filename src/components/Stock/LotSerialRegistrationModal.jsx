@@ -73,7 +73,7 @@ export default function LotSerialRegistrationModal({ lotId, onClose, onSaved }) 
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/50 p-4">
+    <div className="safe-modal fixed inset-0 z-[10000] flex items-center justify-center bg-slate-900/50 p-4">
       <section ref={dialog} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="lot-serial-registration-title" className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 id="lot-serial-registration-title" className="text-xl font-bold text-slate-900">Quản lý serial trong lô</h2>

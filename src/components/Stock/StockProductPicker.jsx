@@ -1,3 +1,4 @@
+import { safeViewport } from "../../utils/safeArea";
 import DataRefresh from "../common/DataRefresh";
 import React, { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -21,26 +22,29 @@ export default function StockProductPicker({ onSelect, loadProducts }) {
     const input = anchor?.getBoundingClientRect ? anchor : inputRef.current;
     const rect = input?.getBoundingClientRect();
     if (!rect) return;
+    const viewport = safeViewport();
+    const anchorTop = Math.min(rect.top, viewport.bottom);
+    const anchorBottom = Math.max(rect.bottom, viewport.top);
     const margin = 8;
-    const below = window.innerHeight - rect.bottom - margin - 4;
-    const above = rect.top - margin - 4;
+    const below = viewport.bottom - anchorBottom - margin - 4;
+    const above = anchorTop - viewport.top - margin - 4;
     const upwards = below < 240 && above > below;
     const maxHeight = Math.max(0, Math.min(360, upwards ? above : below));
     const width = Math.min(
       Math.max(rect.width, 480),
-      window.innerWidth - margin * 2,
+      viewport.width - margin * 2,
     );
     setPosition({
       position: "fixed",
       width,
       maxHeight,
       left: Math.max(
-        margin,
-        Math.min(rect.left, window.innerWidth - width - margin),
+        viewport.left + margin,
+        Math.min(rect.left, viewport.right - width - margin),
       ),
       ...(upwards
-        ? { bottom: window.innerHeight - rect.top + 4 }
-        : { top: rect.bottom + 4 }),
+        ? { bottom: window.innerHeight - anchorTop + 4 }
+        : { top: anchorBottom + 4 }),
     });
   };
 

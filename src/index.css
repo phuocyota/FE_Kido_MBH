@@ -187,3 +187,92 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   height: auto;
   cursor: pointer;
 }
+
+@media screen {
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-edges: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+    --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+    --safe-width: calc(100vw - var(--safe-left) - var(--safe-right));
+  }
+
+  /* Keep the page background behind the cutout and preserve existing padding. */
+  .safe-page {
+    border: solid transparent;
+    border-width: var(--safe-edges);
+  }
+
+  .safe-login {
+    padding: var(--safe-top) calc(1rem + var(--safe-right))
+             var(--safe-bottom) calc(1rem + var(--safe-left));
+  }
+
+  .safe-header { padding: var(--safe-top) var(--safe-right) 0 var(--safe-left); }
+  .safe-sidebar { padding: var(--safe-top) 0 var(--safe-bottom) var(--safe-left); }
+  .admin-main {
+    margin-inline: var(--safe-left) var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .safe-modal {
+    padding: max(var(--pad, 1rem), var(--safe-top)) max(var(--pad, 1rem), var(--safe-right))
+             max(var(--pad, 1rem), var(--safe-bottom)) max(var(--pad, 1rem), var(--safe-left));
+  }
+  .safe-edges { padding: var(--safe-edges); }
+
+  /* Preserve the original height caps and scroll behavior on rectangular screens. */
+  @container not style(--safe-edges: 0px 0px 0px 0px) {
+    .safe-modal > :not(.absolute, .fixed) {
+      max-height: 100%;
+      min-width: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .safe-form > div {
+      display: flex;
+      flex-direction: column;
+    }
+    .safe-form-body { overflow: auto; }
+    form.safe-form-body {
+      padding-bottom: 0;
+      scroll-padding-bottom: 5rem;
+    }
+    @media (max-width: 639px) {
+      .safe-meal-actions { flex-wrap: wrap; gap: .75rem; }
+      .safe-meal-actions button { padding-inline: .625rem; height: auto; min-height: 2.75rem; }
+    }
+    .safe-form-actions {
+      position: sticky;
+      bottom: 0;
+      background: white;
+      padding-bottom: 1rem;
+    }
+    @media (max-height: 450px) {
+      .safe-login-card { padding-block: .75rem; }
+      .safe-login-logo { width: 3rem; height: 3rem; }
+    }
+    .safe-menu {
+      max-height: calc(var(--safe-height) - 4rem);
+      max-width: min(400px, var(--safe-width) - 24px);
+      overflow-y: auto;
+    }
+    .admin-main { overflow-x: auto; }
+    .safe-calendar {
+      position: fixed;
+      inset: calc(var(--safe-top) + 6rem) calc(var(--safe-right) + .5rem) auto calc(var(--safe-left) + .5rem);
+      max-height: calc(var(--safe-height) - 6rem);
+      overflow: auto;
+      translate: none;
+      margin: 0;
+    }
+  }
+
+  /* react-hot-toast sets all four offsets inline. */
+  .safe-toasts {
+    inset: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
+           calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left)) !important;
+  }
+}

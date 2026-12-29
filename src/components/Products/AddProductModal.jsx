@@ -214,8 +214,8 @@ export default function AddProductModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex justify-center items-end md:items-center">
-      <div className="bg-white w-full max-w-[1100px] h-screen md:h-auto md:max-h-[95vh] rounded-none md:rounded-2xl shadow-xl overflow-hidden flex flex-col">
+    <div className="safe-edges safe-modal fixed inset-0 z-50 bg-black/40 flex justify-center items-end md:items-center">
+      <div className="bg-white w-full max-w-[1100px] h-dvh md:h-auto md:max-h-[95vh] rounded-none md:rounded-2xl shadow-xl overflow-hidden flex flex-col">
         <div className="flex items-center justify-between px-4 md:px-6 py-4 border-b border-gray-300">
           <h2 className="text-xl font-semibold">
             {isEditMode ? "Cập nhật sản phẩm" : "Thêm sản phẩm"}

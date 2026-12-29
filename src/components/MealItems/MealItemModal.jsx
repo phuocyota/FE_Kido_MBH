@@ -141,7 +141,7 @@ export default function MealItemModal({ open, onClose, initialData, onSuccess })
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
+    <div className="safe-modal sm:[--pad:1.5rem] fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
 
@@ -257,7 +257,7 @@ export default function MealItemModal({ open, onClose, initialData, onSuccess })
         </div>
 
         {/* Footer */}
-        <div className="p-4 px-6 border-t border-gray-200 bg-white flex items-center justify-between">
+        <div className="safe-meal-actions p-4 px-6 border-t border-gray-200 bg-white flex items-center justify-between">
           {/* Cho phép bán Checkbox */}
           <label className="flex items-center gap-2 cursor-pointer select-none text-gray-800 font-medium text-sm hover:text-blue-600 transition">
             <input

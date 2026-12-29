@@ -1,3 +1,4 @@
+import { safeViewport } from "../../utils/safeArea";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SlidersHorizontal } from "lucide-react";
@@ -16,19 +17,23 @@ export default function ToolbarFilterDropdown({
   const updatePosition = () => {
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const width = Math.min(requestedWidth, window.innerWidth - 24);
-    const below = window.innerHeight - rect.bottom - 20;
-    const above = below < 240 && rect.top > below;
+    const viewport = safeViewport();
+    const anchorTop = Math.min(rect.top, viewport.bottom);
+    const anchorBottom = Math.max(rect.bottom, viewport.top);
+    const width = Math.min(requestedWidth, viewport.width - 24);
+    const below = viewport.bottom - anchorBottom - 20;
+    const above = below < 240 && anchorTop - viewport.top > below;
+    const minHeight = viewport.top || viewport.bottom < window.innerHeight ? 0 : 120;
     setPosition({
       width,
       left: Math.max(
-        12,
-        Math.min(rect.right - width, window.innerWidth - width - 12),
+        viewport.left + 12,
+        Math.min(rect.right - width, viewport.right - width - 12),
       ),
       ...(above
-        ? { bottom: window.innerHeight - rect.top + 6 }
-        : { top: rect.bottom + 6 }),
-      maxHeight: Math.max(120, above ? rect.top - 20 : below),
+        ? { bottom: window.innerHeight - anchorTop + 6 }
+        : { top: anchorBottom + 6 }),
+      maxHeight: Math.max(minHeight, above ? anchorTop - viewport.top - 20 : below),
     });
   };
   useEffect(() => {

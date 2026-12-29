@@ -6,6 +6,13 @@ const unwrap = ({ data }) =>
     : (data?.data ?? data);
 
 export const productionTraceApi = {
+  getOrderCodes: async (orderId, signal) =>
+    unwrap(
+      await axiosInstance.get(
+        `/production-trace/orders/${encodeURIComponent(orderId)}/codes`,
+        { signal },
+      ),
+    ),
   getOrderProduct: async (orderId, productId, page, signal) =>
     unwrap(
       await axiosInstance.get(

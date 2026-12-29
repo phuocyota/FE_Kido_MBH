@@ -101,7 +101,7 @@ export default function AddSupplierModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div className="safe-modal safe-form fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
       <div className="w-full max-w-7xl max-h-[95vh] bg-white rounded-3xl overflow-hidden shadow-2xl">
         <div className="flex items-center justify-between px-6 py-5 border-b">
           <h2 className="text-2xl font-semibold">
@@ -113,7 +113,7 @@ export default function AddSupplierModal({
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto max-h-[75vh]">
+        <div className="safe-form-body p-6 overflow-y-auto max-h-[75vh]">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Field label="Tên nhà cung cấp" required>
               <input

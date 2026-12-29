@@ -4,3 +4,11 @@ body {
   margin: 0;
   font-family: Arial, sans-serif;
 }
+
+@media screen {
+  .safe-page {
+    border: solid transparent;
+    border-width: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+                  env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+}
