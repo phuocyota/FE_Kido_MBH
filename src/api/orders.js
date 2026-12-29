@@ -171,3 +171,30 @@ export const receiveCashPayment = async (orderId, amount) => {
   });
   return normalizeOrder(response?.data || response, "PREPARING");
 };
+
+export async function getBranchOrders({ page, status }, signal) {
+  const params = new URLSearchParams({ page, size: 10 });
+  if (status) params.set("status", status);
+  const response = await kitchenRequest(`${API.ORDERS.LIST}?${params}`, { signal });
+  const { total, page: current, size } = response.data;
+  return {
+    total, page: Number(current), pages: Math.max(1, Math.ceil(total / size)),
+    orders: unwrapList(response).map(row => ({
+      ...normalizeOrder(row),
+      status: row.status,
+      paymentMethod: row.paymentMethod,
+    })),
+  };
+}
+
+export async function createCashOrder(cashierId, items, amount) {
+  const response = await kitchenRequest(API.ORDERS.LIST, {
+    method: "POST",
+    body: JSON.stringify({
+      cashierId, items, paymentMethod: "CASH",
+      payment: { method: "CASH", amount },
+    }),
+  });
+  if (response?.success === false) throw Object.assign(new Error(response.message), { response });
+  return response.data;
+}

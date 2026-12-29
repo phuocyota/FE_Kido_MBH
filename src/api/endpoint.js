@@ -18,7 +18,9 @@ export const API = {
   AUTO_DEBIT: {
     ORDER: (orderId) => `${API_BASE_URL}/auto-debit/orders/${encodeURIComponent(orderId)}`,
   },
+  STOCK_TRACE: `${API_BASE_URL}/stock-trace/full`,
   ORDERS: {
+    LIST: `${API_BASE_URL}/orders`,
     PENDING_CASH: `${API_BASE_URL}/orders/pending-cash`,
     PREPARING: `${API_BASE_URL}/orders/preparing`,
     READY_TO_PICKUP: `${API_BASE_URL}/orders/ready-to-pickup`,

@@ -6,6 +6,7 @@ import Home from "./pages/Student/Order";
 import Login from "./pages/Admin/Login";
 import PortalLogin from "./pages/Login";
 import Welcome from "./pages/Student/Welcome";
+import CashierOrders from "./pages/Staff/CashierOrders";
 import Kitchen from "./pages/Staff/Kitchen";
 import PickupDisplay from "./pages/Staff/PickupDisplay";
 import RegisterFace from "./components/FaceId/RegisterFace";
@@ -69,6 +70,12 @@ const App = () => {
             </KitchenRoute>
           }
         />
+
+        <Route path="/cashier/orders" element={
+          <KitchenRoute cashierOnly>
+            <CashierOrders />
+          </KitchenRoute>
+        } />
 
         {/* KITCHEN */}
         <Route

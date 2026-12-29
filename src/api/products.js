@@ -26,6 +26,7 @@ export const normalizeProduct = (product, categoryName = "") => {
     productId,
     categoryId: product.categoryId,
     sku: product.sku,
+    code: product.code,
     name: product.name,
     description: product.description,
     image: buildAssetUrl(product.imageUrl),
@@ -72,3 +73,19 @@ export const getProductsByPrice = async (
     ),
   }));
 };
+
+export async function getCashierProducts(signal) {
+  const response = await apiRequest(`${API.PRODUCTS.FULL}?isCanteenItem=true&hasInventory=true&size=1000`, { signal });
+  return unwrap(response).flatMap(category =>
+    (category.products || []).map(product => normalizeProduct(product, category.name))
+  );
+}
+
+export async function traceProduct(lotId, signal) {
+  const params = new URLSearchParams({
+    lotId, includeMovements: false, includeConsumption: false,
+    includeRecipe: false, includeTimeline: false,
+  });
+  const response = await apiRequest(`${API.STOCK_TRACE}?${params}`, { signal });
+  return response.data;
+}

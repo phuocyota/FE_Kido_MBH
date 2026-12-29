@@ -1,6 +1,7 @@
 import React from "react";
-import { LogOut, Monitor } from "lucide-react";
+import { LogOut, Monitor, ReceiptText } from "lucide-react";
 import { Link } from "react-router-dom";
+import { getTokenRole } from "../../api/session";
 import header1 from "../../assets/header1.png";
 import header2 from "../../assets/header2.png";
 import header3 from "../../assets/header3.png";
@@ -10,6 +11,7 @@ export default function StaffHeader({
   fullName,
   avatar,
   onLogout,
+  ordersPath = getTokenRole() === "cashier" ? "/cashier/orders" : null,
 }) {
   return (
     <div className="safe-header staff-header h-[70px] shrink-0 bg-blue-700 text-white flex items-center justify-between overflow-hidden">
@@ -46,6 +48,17 @@ export default function StaffHeader({
             Nhân viên căn tin
           </p>
         </div>
+
+        {ordersPath && (
+          <Link
+            to={ordersPath}
+            aria-label="Đơn hàng"
+            className="staff-action shrink-0 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+          >
+            <ReceiptText className="md:hidden" size={21} aria-hidden />
+            <span className="max-md:hidden">Đơn hàng</span>
+          </Link>
+        )}
 
         <Link
           to="/pickup"

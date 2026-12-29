@@ -109,7 +109,7 @@ export const parseResponse = async (response) => {
       (typeof payload === "string" && payload) ||
       "Phiên đăng nhập không hợp lệ";
 
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: response.status });
   }
 
   if (!response.ok) {
@@ -130,7 +130,7 @@ export const parseResponse = async (response) => {
         ? "Số dư ví không đủ"
         : rawMessage;
 
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: response.status });
   }
 
   return payload;

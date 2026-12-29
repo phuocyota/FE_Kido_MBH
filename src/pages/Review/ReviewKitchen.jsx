@@ -23,6 +23,7 @@ export default function ReviewKitchen() {
       style={{ backgroundImage: `url(${bgCantin})` }}
     >
       <StaffHeader
+        ordersPath={null}
         fullName="Nhân viên Review"
         avatar="https://i.pravatar.cc/150?img=5"
         onLogout={() => navigate("/review")}
