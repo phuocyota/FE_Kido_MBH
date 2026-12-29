@@ -1,48 +1,35 @@
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { Printer, Trash2 } from 'lucide-react'
 import { stockLotApi } from '../../api/stockLotApi'
 import PageHeader from '../../components/Management/PageHeader'
 import { buildShortLotUrl } from '../../components/QR/lotTraceUrl'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useReadQuery } from '../../hooks/useReadQuery'
-import { encodeLabelQr, formatLabelDate } from './barcodeLabel'
-import { printBarcodeLabels } from './printBarcodeLabels'
-import './barcodePrint.css'
+import { formatLabelDate } from './barcodeLabel'
+import { drawCalibrationLabel, drawLotLabel } from './labelImage'
+import { printLabelPdf } from './printLabelPdf'
 
 const PAGE_SIZE = 100
 const MAX_LABELS = 1000
+const MAX_OFFSET = 5
+const OFFSET_KEY = 'printLabels.offset'
+
+function loadOffset() {
+  try {
+    const { x, y } = JSON.parse(localStorage.getItem(OFFSET_KEY))
+    return { x: String(x), y: String(y) }
+  } catch {
+    return { x: '0', y: '0' }
+  }
+}
 const inputClass = 'w-full rounded-lg border border-blue-100 bg-white px-3 py-2 text-sm text-slate-900'
 const buttonClass = 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40'
-
-function Label({ lot, qr }) {
-  return (
-    <article className="barcode-label">
-      <div className="barcode-label-name">{lot.product?.name}</div>
-      <div className="qr-label-body">
-        <svg
-          role="img"
-          aria-label={'Mã QR: ' + qr.text}
-          viewBox={'0 0 ' + qr.size + ' ' + qr.size}
-          style={{ width: qr.widthMm + 'mm', height: qr.widthMm + 'mm' }}
-        >
-          <rect width="100%" height="100%" fill="white" />
-          <path d={qr.path} fill="black" />
-        </svg>
-        <div className="qr-label-info">
-          <div className="barcode-label-code">{lot.lotCode}</div>
-          {lot.expiresAt && <div className="barcode-label-date">HSD:<br />{formatLabelDate(lot.expiresAt)}</div>}
-        </div>
-      </div>
-    </article>
-  )
-}
 
 export default function PrintLabels() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState([])
   const [printError, setPrintError] = useState('')
-  const [isPrinting, setIsPrinting] = useState(false)
-  const previewRef = useRef(null)
+  const [offset, setOffset] = useState(loadOffset)
   const keyword = useDebouncedValue(search)
   const load = useCallback(
     (signal) => stockLotApi.getAll({ search: keyword, status: 'AVAILABLE', page: 1, size: PAGE_SIZE }, signal),
@@ -54,30 +41,36 @@ export default function PrintLabels() {
   const validCopies = selected.every(({ copies }) => Number.isInteger(Number(copies)) && Number(copies) >= 1)
   const total = validCopies ? selected.reduce((sum, { copies }) => sum + Number(copies), 0) : 0
   const canPrint = total > 0 && total <= MAX_LABELS
-  const labels = canPrint ? selected.flatMap(({ lot, copies }) => {
-    const qr = encodeLabelQr(buildShortLotUrl({ lotId: lot.id }))
-    return Array.from({ length: Number(copies) }, () => ({ lot, qr }))
-  }) : []
+  const validOffset = [offset.x, offset.y].every((value) => value !== '' && Math.abs(Number(value)) <= MAX_OFFSET)
+  const labels = canPrint
+    ? selected.flatMap(({ image, copies }) => Array.from({ length: Number(copies) }, () => image))
+    : []
 
   const removeLot = (id) => setSelected((current) => current.filter(({ lot }) => lot.id !== id))
   const toggleLot = (lot, checked) => checked
-    ? setSelected((current) => [...current, { lot, copies: 1 }])
+    ? setSelected((current) => [...current, {
+      lot, copies: 1, image: { id: lot.id, src: drawLotLabel(lot, buildShortLotUrl({ lotId: lot.id })) },
+    }])
     : removeLot(lot.id)
   const setCopies = (id, copies) => setSelected((current) =>
     current.map((row) => row.lot.id === id ? { ...row, copies } : row))
 
-  async function printLabels() {
-    if (!canPrint || isPrinting) return
+  const changeOffset = (axis, value) => {
+    const next = { ...offset, [axis]: value }
+    setOffset(next)
+    localStorage.setItem(OFFSET_KEY, JSON.stringify(next))
+  }
+
+  function print(images) {
     setPrintError('')
-    setIsPrinting(true)
     try {
-      await printBarcodeLabels(previewRef.current?.querySelector('.barcode-label-list'))
+      printLabelPdf(images, { x: Number(offset.x), y: Number(offset.y) })
     } catch (error) {
-      setPrintError(error.message || 'Không thể mở bản in. Vui lòng thử lại.')
-    } finally {
-      setIsPrinting(false)
+      setPrintError(error.message)
     }
   }
+
+  const printCalibration = () => print(['TEM TRÁI', 'TEM PHẢI'].map((title) => ({ id: title, src: drawCalibrationLabel(title) })))
 
   return (
     <div className="erp-page space-y-5">
@@ -119,8 +112,8 @@ export default function PrintLabels() {
         <div className="min-w-0 space-y-4 rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-slate-900">Danh sách in ({selected.length} lô)</h2>
-            <button type="button" disabled={!canPrint || isPrinting} onClick={printLabels} className={`${buttonClass} inline-flex items-center gap-2`}>
-              <Printer size={18} aria-hidden="true" /> {isPrinting ? 'Đang mở bản in…' : `In ${total} tem`}
+            <button type="button" disabled={!canPrint || !validOffset} onClick={() => print(labels)} className={`${buttonClass} inline-flex items-center gap-2`}>
+              <Printer size={18} aria-hidden="true" /> In {total} tem
             </button>
           </div>
           {!validCopies && <p role="alert" className="text-sm text-red-600">Số tem phải là số nguyên từ 1.</p>}
@@ -143,16 +136,28 @@ export default function PrintLabels() {
               </li>
             ))}
           </ul>
-          <h3 className="text-sm font-semibold text-slate-700">Xem trước</h3>
-          <div ref={previewRef} className="max-h-96 overflow-auto rounded-lg border border-dashed border-slate-300 bg-slate-100 p-5">
-            {canPrint ? (
-              <div className="barcode-label-list">
-                {labels.filter((_, index) => index % 2 === 0).map((label, index) => (
-                  <div className="barcode-label-row" key={index}>
-                    <Label {...label} />
-                    {labels[index * 2 + 1] && <Label {...labels[index * 2 + 1]} />}
-                  </div>
+          <details className="rounded-lg border border-blue-100 p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Căn chỉnh máy in</summary>
+            <div className="mt-3 space-y-3 text-sm text-slate-600">
+              <p>In tem căn chỉnh rồi đo từ mép tem đến khung. Đúng là <b>2 mm</b> ở cả bốn cạnh. Nếu lệch, nhập số mm cần dịch rồi in lại. Máy này sẽ nhớ số đã nhập.</p>
+              <div className="flex flex-wrap items-end gap-3">
+                {[['x', 'Sang phải (mm)'], ['y', 'Xuống dưới (mm)']].map(([axis, label]) => (
+                  <label key={axis} className="grid gap-1">
+                    {label}
+                    <input type="number" min={-MAX_OFFSET} max={MAX_OFFSET} step="0.5" value={offset[axis]} onChange={(event) => changeOffset(axis, event.target.value)} className="w-28 rounded-lg border border-blue-100 px-2 py-1.5 text-right" />
+                  </label>
                 ))}
+                <button type="button" disabled={!validOffset} onClick={printCalibration} className="rounded-lg border border-blue-600 px-3 py-2 font-semibold text-blue-700 disabled:opacity-40">In tem căn chỉnh</button>
+              </div>
+              <p className="text-xs text-slate-500">Số âm để dịch sang trái hoặc lên trên.</p>
+              {!validOffset && <p role="alert" className="text-red-600">Chỉ dịch được từ -{MAX_OFFSET} đến {MAX_OFFSET} mm.</p>}
+            </div>
+          </details>
+          <h3 className="text-sm font-semibold text-slate-700">Xem trước</h3>
+          <div className="max-h-96 overflow-auto rounded-lg border border-dashed border-slate-300 bg-slate-100 p-5">
+            {canPrint ? (
+              <div className="grid w-max grid-cols-2 gap-y-3">
+                {labels.map((image, index) => <img key={index} src={image.src} alt={`Tem ${index + 1}`} className="w-[50mm]" />)}
               </div>
             ) : <p className="py-12 text-center text-sm text-slate-500">Chọn lô để xem trước và in tem.</p>}
           </div>
