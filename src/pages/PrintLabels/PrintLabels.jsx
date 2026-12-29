@@ -5,7 +5,7 @@ import PageHeader from '../../components/Management/PageHeader'
 import { buildShortLotUrl } from '../../components/QR/lotTraceUrl'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useReadQuery } from '../../hooks/useReadQuery'
-import { formatLabelDate } from './barcodeLabel'
+import { formatLabelDate, productCode } from './barcodeLabel'
 import { drawCalibrationLabel, drawQrLabel } from './labelImage'
 import { printLabelPdf } from './printLabelPdf'
 
@@ -13,14 +13,16 @@ const PAGE_SIZE = 100
 const MAX_LABELS = 1000
 const MAX_OFFSET = 5
 const SETTINGS_KEY = 'printLabels.offset'
-const DEFAULT_SETTINGS = { x: '0', y: '0', perRow: 2, showName: false }
+const DEFAULT_SETTINGS = { x: '0', y: '0', perRow: 2, showName: false, qrContent: 'product' }
 
 const inputClass = 'w-full rounded-lg border border-blue-100 bg-white px-3 py-2 text-sm text-slate-900'
 const buttonClass = 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40'
 
 function loadSettings() {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+    const settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+    if (settings.qrContent !== 'url') settings.qrContent = DEFAULT_SETTINGS.qrContent
+    return settings
   } catch {
     return DEFAULT_SETTINGS
   }
@@ -31,7 +33,7 @@ export default function PrintLabels() {
   const [selected, setSelected] = useState([])
   const [printError, setPrintError] = useState('')
   const [settings, setSettings] = useState(loadSettings)
-  const { perRow, showName } = settings
+  const { perRow, showName, qrContent } = settings
   const keyword = useDebouncedValue(search)
   const load = useCallback(
     (signal) => stockLotApi.getAll({ search: keyword, status: 'AVAILABLE', page: 1, size: PAGE_SIZE }, signal),
@@ -42,11 +44,20 @@ export default function PrintLabels() {
 
   const validCopies = selected.every(({ copies }) => Number.isInteger(Number(copies)) && Number(copies) >= 1)
   const total = validCopies ? selected.reduce((sum, { copies }) => sum + Number(copies), 0) : 0
-  const canPrint = total > 0 && total <= MAX_LABELS
+  const productMode = qrContent === 'product'
+  const missingCodes = productMode
+    ? selected.filter(({ lot }) => !productCode(lot)).map(({ lot }) => lot.product?.name || lot.lotCode)
+    : []
+  const canPrint = !missingCodes.length && total > 0 && total <= MAX_LABELS
   const validOffset = [settings.x, settings.y].every((value) => value !== '' && Math.abs(Number(value)) <= MAX_OFFSET)
-  const images = useMemo(() => selected.map(({ lot }) => ({
-    id: lot.id, src: drawQrLabel(buildShortLotUrl({ lotId: lot.id }), showName ? lot.product?.name : ''),
-  })), [selected, showName])
+  const images = useMemo(() => missingCodes.length ? [] : selected.map(({ lot }) => ({
+    id: lot.id,
+    src: drawQrLabel(
+      productMode ? productCode(lot) : buildShortLotUrl({ lotId: lot.id }),
+      showName ? lot.product?.name : '',
+      productMode,
+    ),
+  })), [selected, showName, productMode, missingCodes.length])
   const labels = canPrint
     ? selected.flatMap(({ copies }, index) => Array.from({ length: Number(copies) }, () => images[index]))
     : []
@@ -80,7 +91,7 @@ export default function PrintLabels() {
       <PageHeader
         title="In tem QR theo lô"
         eyebrow="Hàng hóa / In tem"
-        description="Chọn lô và số tem cần in. Quét QR để mở trang thông tin sản phẩm của lô."
+        description="Chọn lô, số tem và nội dung QR cần in."
       />
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <div className="min-w-0 space-y-4 rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
@@ -122,6 +133,17 @@ export default function PrintLabels() {
           {!validCopies && <p role="alert" className="text-sm text-red-600">Số tem phải là số nguyên từ 1.</p>}
           {total > MAX_LABELS && <p role="alert" className="text-sm text-red-600">Mỗi lần in tối đa {MAX_LABELS.toLocaleString('vi-VN')} tem.</p>}
           {printError && <p role="alert" className="text-sm text-red-600">{printError}</p>}
+          <div className="space-y-1">
+            <label className="grid gap-1 text-sm font-semibold text-slate-700">
+              Nội dung QR
+              <select value={qrContent} onChange={(event) => changeSetting('qrContent', event.target.value)} className={inputClass}>
+                <option value="product">Mã sản phẩm (đơn giản, quét nhanh)</option>
+                <option value="url">Link truy xuất (khách quét xem nguồn gốc)</option>
+              </select>
+            </label>
+            {productMode && <p className="text-xs text-slate-600">QR để thu ngân quét mã sản phẩm, không truy xuất được lô hay kiểm tra hạn dùng. Khách không thể mở trang truy xuất.</p>}
+            {missingCodes.length > 0 && <p role="alert" className="text-sm text-red-600">Không thể in vì thiếu mã sản phẩm: {[...new Set(missingCodes)].join(', ')}.</p>}
+          </div>
           <ul className="divide-y divide-blue-100">
             {selected.map(({ lot, copies }) => (
               <li key={lot.id} className="flex items-center justify-between gap-3 py-3">

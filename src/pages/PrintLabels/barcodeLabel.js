@@ -8,9 +8,25 @@ export function formatLabelDate(value) {
   return day + '/' + month + '/' + year
 }
 
-// Every module is a whole number of printer dots so the QR stays sharp.
-export function encodeLabelQr(text, maxMm = 21) {
-  const { modules } = QRCode.create(text, { errorCorrectionLevel: 'M' })
+export function productCode(lot) {
+  return lot.product?.code?.trim() || ''
+}
+
+// Upgrade correction only when the matrix stays as small as at level M.
+export function encodeLabelQr(text, { productMode = false, showName = false } = {}) {
+  let level = 'M'
+  let { modules } = QRCode.create(text, { errorCorrectionLevel: level })
+  if (productMode) {
+    for (const candidate of modules.size === 21 ? ['H', 'Q'] : ['Q']) {
+      const qr = QRCode.create(text, { errorCorrectionLevel: candidate })
+      if (qr.modules.size === modules.size) {
+        level = candidate
+        modules = qr.modules
+        break
+      }
+    }
+  }
   const size = modules.size + QUIET_ZONE * 2
-  return { modules, size, moduleDots: Math.floor(maxMm * PRINTER_DPI / 25.4 / size) }
+  const maxMm = (productMode ? 22 : 21) - (showName ? 5 : 0)
+  return { modules, level, size, moduleDots: Math.floor(maxMm * PRINTER_DPI / 25.4 / size) }
 }

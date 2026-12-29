@@ -28,14 +28,18 @@ function fitText(context, text, width) {
   return text.slice(0, end).trimEnd() + '…'
 }
 
-// The name is optional; without it the QR takes the whole label.
-export function drawQrLabel(url, name) {
+export function drawQrLabel(payload, name, productMode) {
   const { canvas, context } = createLabel()
-  const { modules, size, moduleDots } = encodeLabelQr(url, name ? 16 : undefined)
+  const { modules, size, moduleDots } = encodeLabelQr(payload, { productMode, showName: Boolean(name) })
   if (name) context.fillText(fitText(context, name, mm(31)), WIDTH / 2, mm(3.6))
   const cell = moduleDots * PX_PER_DOT
   const left = Math.floor((WIDTH - size * cell) / 2 / PX_PER_DOT) * PX_PER_DOT
-  const top = name ? mm(4.9) : Math.floor((HEIGHT - size * cell) / 2 / PX_PER_DOT) * PX_PER_DOT
+  const start = name ? mm(4.9) : 0
+  const spare = HEIGHT - start - size * cell
+  context.font = `${mm(1.9)}px Arial, sans-serif`
+  const caption = productMode && spare >= mm(2.5) && context.measureText(payload).width <= mm(33) ? mm(2.5) : 0
+  const top = name && !productMode ? start : start + Math.floor((spare - caption) / 2 / PX_PER_DOT) * PX_PER_DOT
+  if (caption) context.fillText(payload, WIDTH / 2, top + size * cell + caption / 2)
   for (let row = 0; row < modules.size; row++) {
     for (let col = 0; col < modules.size; col++) {
       if (modules.get(row, col)) context.fillRect(left + (col + QUIET_ZONE) * cell, top + (row + QUIET_ZONE) * cell, cell, cell)
