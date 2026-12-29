@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Products from "./pages/Products";
 import PriceBook from "./pages/PriceBook";
+import PrintLabels from "./pages/PrintLabels/PrintLabels";
 import Account from "./pages/Account";
 import StoreInfo from "./pages/StoreInfo";
 import ReportEndDay from "./pages/reports/ReportEndDay";
@@ -79,6 +80,7 @@ const App = () => {
                   <Route path="/products" element={<Products />} />
                   <Route path="/meal-items" element={<MealItems />} />
                   <Route path="/price-book" element={<PriceBook />} />
+                  <Route path="/print-labels" element={<PrintLabels />} />
                   <Route path="/stock-takes" element={<Navigate to="/warehouse/inventory" replace />} />
                   <Route path="/account" element={<Account />} />
                   <Route path="/store-info" element={<StoreInfo />} />
