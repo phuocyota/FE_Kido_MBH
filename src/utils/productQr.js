@@ -1,11 +1,13 @@
 export function readLotReference(value) {
   const input = value.trim();
+  const compact = input.match(/^([a-f\d]{8})([a-f\d]{4})([a-f\d]{4})([a-f\d]{4})([a-f\d]{12})$/i);
+  if (compact) return compact.slice(1).join("-").toLowerCase();
   let reference = input.replace(/^MBH:(LOT|UNIT):/i, "");
   if (/^https?:\/\//i.test(input)) {
     if (!URL.canParse(input)) return null;
     const url = new URL(input);
-    const short = url.pathname.match(/^\/q\/([a-f\d]{8})([a-f\d]{4})([a-f\d]{4})([a-f\d]{4})([a-f\d]{12})\/?$/i);
-    if (short) return short.slice(1).join("-").toLowerCase();
+    const short = url.pathname.match(/^\/q\/([a-f\d]{32})\/?$/i);
+    if (short) return readLotReference(short[1]);
     reference = url.searchParams.get("lotId") || url.searchParams.get("unitId") || url.searchParams.get("id");
   }
   return reference && /^[\p{L}\p{N}][\p{L}\p{N}_.-]{0,199}$/u.test(reference) ? reference : null;
