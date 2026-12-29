@@ -6,7 +6,7 @@ import { buildShortLotUrl } from '../../components/QR/lotTraceUrl'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { useReadQuery } from '../../hooks/useReadQuery'
 import { formatLabelDate } from './barcodeLabel'
-import { drawCalibrationLabel, drawLotLabel } from './labelImage'
+import { drawCalibrationLabel, drawQrLabel } from './labelImage'
 import { printLabelPdf } from './printLabelPdf'
 
 const PAGE_SIZE = 100
@@ -49,7 +49,7 @@ export default function PrintLabels() {
   const removeLot = (id) => setSelected((current) => current.filter(({ lot }) => lot.id !== id))
   const toggleLot = (lot, checked) => checked
     ? setSelected((current) => [...current, {
-      lot, copies: 1, image: { id: lot.id, src: drawLotLabel(lot, buildShortLotUrl({ lotId: lot.id })) },
+      lot, copies: 1, image: { id: lot.id, src: drawQrLabel(buildShortLotUrl({ lotId: lot.id })) },
     }])
     : removeLot(lot.id)
   const setCopies = (id, copies) => setSelected((current) =>

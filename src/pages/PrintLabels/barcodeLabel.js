@@ -1,7 +1,7 @@
 import QRCode from 'qrcode'
 
 export const PRINTER_DPI = 203
-const MAX_QR_MM = 16
+const MAX_QR_MM = 21
 export const QUIET_ZONE = 4
 
 export function formatLabelDate(value) {
