@@ -1,6 +1,6 @@
 import "./components/Management/management.css";
 import React from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import AdminLayout from "./components/layout/AdminLayout";
@@ -42,6 +42,7 @@ import MealItems from "./pages/MealItems/MealItems";
 import Customers from "./pages/Customers/Customers";
 import WalletTransactions from "./pages/Customers/WalletTransactions";
 import { authApi } from "./api";
+import { readShortLotCode } from "./components/QR/lotTraceUrl";
 
 const PrivateRoute = ({ children }) => {
   if (!authApi.isAuthenticated()) {
@@ -54,6 +55,11 @@ const PrivateRoute = ({ children }) => {
   return children;
 };
 
+const ShortTrace = () => {
+  const { code } = useParams();
+  return <Navigate to={`/qr?id=${encodeURIComponent(readShortLotCode(code) || code)}`} replace />;
+};
+
 const App = () => {
   return (
     <>
@@ -64,6 +70,7 @@ const App = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/truyxuat" element={<ProductLookup />} />
         <Route path="/qr" element={<Trace />} />
+        <Route path="/q/:code" element={<ShortTrace />} />
 
         <Route path="/trace" element={<Trace />} />
         <Route path="/product-trace" element={<ProductTrace />} />

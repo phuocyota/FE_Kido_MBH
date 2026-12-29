@@ -52,17 +52,6 @@
   shape-rendering: crispEdges;
 }
 
-.barcode-label-linear svg {
-  height: 7mm;
-}
-
-.barcode-label-linear .barcode-label-code,
-.barcode-label-linear .barcode-label-date {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .qr-label-body {
   display: flex;
   flex: none;
@@ -99,5 +88,3 @@
   color: #000;
   -webkit-text-fill-color: #000;
 }
-
-
