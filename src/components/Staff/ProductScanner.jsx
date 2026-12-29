@@ -317,44 +317,46 @@ export default function ProductScanner({ products, onScan, scanMessage, onPendin
   }
 
   return (
-    <div className="space-y-2">
-      <form className="flex gap-2" onSubmit={event => {
-        event.preventDefault();
-        const input = event.currentTarget.elements.code;
-        if (input.value.trim()) {
-          enableAudio();
-          scan(input.value);
-        }
-        input.value = "";
-        input.focus();
-      }}>
-        <input name="code" aria-label="Mã sản phẩm hoặc mã lô" autoComplete="off" placeholder="Quét hoặc nhập mã + Enter" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3" />
-        <button className="min-h-11 rounded-xl bg-blue-700 px-4 font-semibold text-white">Thêm</button>
-      </form>
-      <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-800">
-        <button className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" aria-expanded={open} onClick={() => {
-          if (!open) enableAudio();
-          setFeedback(null);
-          setOpen(!open);
+    <div className="cash-scanner space-y-2">
+      <div className="cash-tools space-y-2">
+        <form className="flex gap-2" onSubmit={event => {
+          event.preventDefault();
+          const input = event.currentTarget.elements.code;
+          if (input.value.trim()) {
+            enableAudio();
+            scan(input.value);
+          }
+          input.value = "";
+          input.focus();
         }}>
-          <Camera size={18} /> {open ? "Đóng camera" : "Quét mã QR"}
-        </button>
-        {open && (
-          <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" onClick={toggleCamera}>
-            <SwitchCamera size={18} /> Đổi camera
+          <input name="code" aria-label="Mã sản phẩm hoặc mã lô" autoComplete="off" placeholder="Quét hoặc nhập mã + Enter" className="min-w-0 flex-1 rounded-xl border border-slate-300 px-3" />
+          <button className="min-h-11 rounded-xl bg-blue-700 px-4 font-semibold text-white">Thêm</button>
+        </form>
+        <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-800">
+          <button className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" aria-expanded={open} onClick={() => {
+            if (!open) enableAudio();
+            setFeedback(null);
+            setOpen(!open);
+          }}>
+            <Camera size={18} /> <span>{open ? "Đóng camera" : "Quét mã QR"}</span>
           </button>
-        )}
-        <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-blue-50 px-3 focus-within:ring">
-          <ImageUp size={18} /> Tải ảnh QR
-          <input type="file" accept="image/*" className="sr-only" onClick={enableAudio} onChange={e => {
-            const file = e.target.files[0];
-            e.target.value = "";
-            if (file) {
-              enableAudio();
-              scan(file);
-            }
-          }} />
-        </label>
+          {open && (
+            <button type="button" className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" onClick={toggleCamera}>
+              <SwitchCamera size={18} /> <span>Đổi camera</span>
+            </button>
+          )}
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-blue-50 px-3 focus-within:ring">
+            <ImageUp size={18} /> <span>Tải ảnh QR</span>
+            <input type="file" accept="image/*" className="sr-only" onClick={enableAudio} onChange={e => {
+              const file = e.target.files[0];
+              e.target.value = "";
+              if (file) {
+                enableAudio();
+                scan(file);
+              }
+            }} />
+          </label>
+        </div>
       </div>
       {open && <CameraPreview facingMode={facingMode} onScan={scan} onError={message => {
         setOpen(false);

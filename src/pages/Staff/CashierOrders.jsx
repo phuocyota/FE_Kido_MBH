@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, RefreshCw } from "lucide-react";
 import { Link, Navigate } from "react-router-dom";
 import { getBranchOrders } from "../../api/orders";
@@ -6,6 +6,7 @@ import { getAccessToken } from "../../api/session";
 import { ORDER_STATUS_BE } from "../../constants/orderStatus";
 import useOrderSocket from "../../hooks/useOrderSocket";
 import CashOrderForm from "../../components/Staff/CashOrderForm";
+import "./CashierOrders.css";
 
 const statuses = {
   PENDING_PAYMENT: "Chờ thanh toán", PENDING: "Chờ xử lý", PREPARING: "Đang chế biến",
@@ -60,8 +61,20 @@ export default function CashierOrders() {
   const [view, setView] = useState("list");
   const [receipt, setReceipt] = useState(null);
   const creating = view === "create";
+  const page = useRef(null);
   const refresh = () => setQuery(prev => ({ ...prev }));
   useOrderSocket({ onChange: refresh, onReconnect: refresh });
+
+  // Android Chrome can resize only the visual viewport when the keyboard opens.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!creating || !viewport) return;
+    const root = page.current;
+    const resize = () => root.style.setProperty("--visible-height", `${viewport.height}px`);
+    resize();
+    viewport.addEventListener("resize", resize);
+    return () => viewport.removeEventListener("resize", resize);
+  }, [creating]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -85,7 +98,7 @@ export default function CashierOrders() {
   };
 
   return (
-    <div className="min-h-dvh bg-slate-100 text-slate-900">
+    <div ref={page} className={`cashier min-h-dvh bg-slate-100 text-slate-900 ${creating ? "cashier-create" : ""}`}>
       <header className="safe-header bg-blue-700 text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-2 p-3">
           <Link to="/kitchen" aria-label="Về bếp" className="flex h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-white/15 md:px-3">
@@ -110,7 +123,7 @@ export default function CashierOrders() {
           }} />
         )}
         {!creating && (
-          <section className="mx-auto max-w-3xl space-y-3">
+          <section className="cashier-list mx-auto max-w-3xl space-y-3">
             {receipt && (
               <p role="status" className="rounded-xl bg-emerald-100 p-4 font-bold text-emerald-900">
                 Đã tạo đơn #{receipt.orderNumber ?? receipt.id} · Tiền thối lại {Number(receipt.changeAmount).toLocaleString("vi-VN")}đ
@@ -130,7 +143,9 @@ export default function CashierOrders() {
               result.error ? <p role="alert" className="text-red-700">Không tải được đơn hàng. {result.error}</p> :
               !result.orders.length ? <p className="py-10 text-center">Chưa có đơn hàng</p> : (
                 <>
-                  {result.orders.map(order => <OrderRow key={order.orderKey} order={order} />)}
+                  <div className="cashier-orders space-y-3">
+                    {result.orders.map(order => <OrderRow key={order.orderKey} order={order} />)}
+                  </div>
                   <nav className="flex items-center justify-between text-sm">
                     <button aria-label="Trang trước" disabled={result.page <= 1} onClick={() => setQuery({ ...query, page: result.page - 1 })} className="rounded-xl bg-white p-3 disabled:opacity-40"><ChevronLeft size={20} /></button>
                     Trang {result.page}/{result.pages} · {result.total} đơn

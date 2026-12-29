@@ -45,7 +45,7 @@ function ProductGrid({ products, onAdd }) {
   const matches = products.filter(p => (!category || p.category === category) && p.name.toLowerCase().includes(term));
 
   return (
-    <>
+    <div className="cash-products space-y-3">
       <div className="flex gap-2">
         <input className={`${field} flex-1`} type="search" placeholder="Tìm tên món" aria-label="Tìm tên món" value={search} onChange={e => setSearch(e.target.value)} />
         <select className={`${field} max-w-[48%]`} aria-label="Danh mục" value={category} onChange={e => setCategory(e.target.value)}>
@@ -63,7 +63,7 @@ function ProductGrid({ products, onAdd }) {
         ))}
         {!matches.length && <p className="col-span-full text-slate-600">Không có món phù hợp</p>}
       </div>
-    </>
+    </div>
   );
 }
 
@@ -72,6 +72,7 @@ export default function CashOrderForm({ active, onCreated }) {
   const [loadError, setLoadError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [{ cart, lastScan }, setOrder] = useState({ cart: [], lastScan: null });
+  const cartPanel = useRef(null);
   const scannedRow = useRef(null);
   const catalog = useRef(null);
   const [cash, setCash] = useState("");
@@ -92,9 +93,29 @@ export default function CashOrderForm({ active, onCreated }) {
     return () => controller.abort();
   }, [attempt]);
 
+  // The keyboard and payment errors can both shrink the cart after a scan.
+  useEffect(() => {
+    const panel = cartPanel.current;
+    if (!active || !panel) return;
+    const observer = new ResizeObserver(() => {
+      if (getComputedStyle(panel).overflowY !== "auto") return;
+      const field = document.activeElement;
+      if (!panel.contains(field)) scannedRow.current?.scrollIntoView({ block: "nearest" });
+      if (field.matches("input") && panel.parentElement.contains(field)) {
+        field.scrollIntoView({ block: "nearest" });
+      }
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, [active]);
+
   useEffect(() => {
     const row = scannedRow.current;
     if (!row) return;
+    if (getComputedStyle(cartPanel.current).overflowY === "auto") {
+      row.scrollIntoView({ block: "nearest" });
+      return;
+    }
     const camera = catalog.current.querySelector("video")?.getBoundingClientRect();
     const { top, bottom } = row.getBoundingClientRect();
     const shift = top < 0 ? top : Math.max(0, bottom - window.innerHeight);
@@ -149,7 +170,7 @@ export default function CashOrderForm({ active, onCreated }) {
 
   return (
     <fieldset disabled={saving} className="mx-auto grid min-w-0 max-w-6xl items-start gap-3 [overflow-wrap:anywhere] lg:grid-cols-[1fr_24rem]">
-      <section ref={catalog} className="min-w-0 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+      <section ref={catalog} className="cash-catalog min-w-0 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
         {loadError ? <p role="alert" className="text-red-700">Không tải được món. {loadError}
           <button className="ml-2 min-h-11 font-semibold text-blue-700" onClick={() => {
             setLoadError("");
@@ -164,25 +185,27 @@ export default function CashOrderForm({ active, onCreated }) {
             </>
           )}
       </section>
-      <section className="min-w-0 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+      <section className="cash-cart min-w-0 space-y-3 rounded-2xl bg-white p-4 shadow-sm">
         <h2 className="text-lg font-bold">Giỏ hàng</h2>
-        {!cart.length && <p className="text-slate-600">Chưa có món</p>}
-        {cart.map(item => (
-          <div key={item.id} ref={lastScan?.id === item.id ? scannedRow : null}
-            className={`border-b border-slate-200 pb-3 ${lastScan?.id === item.id ? "rounded-xl bg-blue-50 p-2 ring-2 ring-blue-500" : ""}`}>
-            <div className="flex justify-between gap-2 font-semibold">
-              <span>{item.name}</span><span>{money(item.price * item.quantity)}</span>
+        <div ref={cartPanel} className="cash-items space-y-3">
+          {!cart.length && <p className="text-slate-600">Chưa có món</p>}
+          {cart.map(item => (
+            <div key={item.id} ref={lastScan?.id === item.id ? scannedRow : null}
+              className={`border-b border-slate-200 pb-3 ${lastScan?.id === item.id ? "cash-scanned rounded-xl bg-blue-50 p-2 ring-2 ring-blue-500" : ""}`}>
+              <div className="flex justify-between gap-2 font-semibold">
+                <span>{item.name}</span><span>{money(item.price * item.quantity)}</span>
+              </div>
+              <div className="my-1 flex items-center gap-2">
+                <button aria-label={`Giảm ${item.name}`} className="rounded-xl bg-slate-100 p-3" disabled={item.quantity <= 1} onClick={() => update(item.id, { quantity: String(item.quantity - 1) })}><Minus size={20} /></button>
+                <QuantityInput item={item} onChange={quantity => update(item.id, { quantity })} />
+                <button aria-label={`Tăng ${item.name}`} className="rounded-xl bg-slate-100 p-3" disabled={item.quantity === "999"} onClick={() => add(item)}><Plus size={20} /></button>
+                <button aria-label={`Xóa ${item.name}`} className="ml-auto p-3 text-red-700" onClick={() => remove(item.id)}><Trash2 size={20} /></button>
+              </div>
+              {!Number(item.quantity) && <p className="mb-1 text-sm text-red-700">Nhập số lượng từ 1 đến 999.</p>}
+              <input aria-label={`Ghi chú ${item.name}`} placeholder="Ghi chú món" className={`${field} w-full`} value={item.note} onChange={e => update(item.id, { note: e.target.value })} />
             </div>
-            <div className="my-1 flex items-center gap-2">
-              <button aria-label={`Giảm ${item.name}`} className="rounded-xl bg-slate-100 p-3" disabled={item.quantity <= 1} onClick={() => update(item.id, { quantity: String(item.quantity - 1) })}><Minus size={20} /></button>
-              <QuantityInput item={item} onChange={quantity => update(item.id, { quantity })} />
-              <button aria-label={`Tăng ${item.name}`} className="rounded-xl bg-slate-100 p-3" disabled={item.quantity === "999"} onClick={() => add(item)}><Plus size={20} /></button>
-              <button aria-label={`Xóa ${item.name}`} className="ml-auto p-3 text-red-700" onClick={() => remove(item.id)}><Trash2 size={20} /></button>
-            </div>
-            {!Number(item.quantity) && <p className="mb-1 text-sm text-red-700">Nhập số lượng từ 1 đến 999.</p>}
-            <input aria-label={`Ghi chú ${item.name}`} placeholder="Ghi chú món" className={`${field} w-full`} value={item.note} onChange={e => update(item.id, { note: e.target.value })} />
-          </div>
-        ))}
+          ))}
+        </div>
         <div className="flex justify-between text-lg font-bold text-blue-800">Tổng tiền <span>{money(total)}</span></div>
         <label className="block" htmlFor="cash">Tiền mặt khách đưa (đ)</label>
         <div className="flex gap-2">
