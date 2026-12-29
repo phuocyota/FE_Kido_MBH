@@ -105,16 +105,50 @@ function CameraPreview({ onScan, onError }) {
   return <video ref={video} aria-label="Camera quét QR" muted playsInline className="h-56 w-full rounded-xl bg-slate-900 object-contain" />;
 }
 
+async function beep(context) {
+  if (!context) return;
+  if (context.state !== "running") await context.resume();
+  if (context.state !== "running") return;
+  const oscillator = context.createOscillator();
+  const gain = context.createGain();
+  const now = context.currentTime;
+  oscillator.frequency.value = 1400;
+  gain.gain.setValueAtTime(0.15, now);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+  oscillator.connect(gain);
+  gain.connect(context.destination);
+  oscillator.start(now);
+  oscillator.stop(now + 0.12);
+}
+
 export default function ProductScanner({ products, onAdd, onPending }) {
   const [open, setOpen] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const controller = useRef(null);
   const latest = useRef(0);
+  const audio = useRef(null);
   useEffect(() => {
     const session = new AbortController();
     controller.current = session;
-    return () => session.abort();
+    return () => {
+      session.abort();
+      const context = audio.current;
+      audio.current = null;
+      try {
+        context?.close().catch(() => {});
+      } catch { /* Audio is optional. */ }
+    };
   }, []);
+
+  // iOS requires a user gesture to unlock audio before camera frames arrive.
+  function enableAudio() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audio.current ??= new AudioContext();
+      audio.current.resume().catch(() => {});
+    } catch { /* Scanning must work without audio. */ }
+  }
 
   async function scan(input) {
     const { signal } = controller.current;
@@ -127,6 +161,7 @@ export default function ProductScanner({ products, onAdd, onPending }) {
       const product = await resolveProduct(code, products, signal);
       if (signal.aborted) return;
       onAdd(product);
+      beep(audio.current).catch(() => {});
       if (sequence === latest.current) setFeedback({ message: `Đã thêm 1 × ${product.name}` });
     } catch (error) {
       const messages = { 404: "Không tìm thấy mã lô.", 409: "Mã trùng nhiều lô. Hãy quét mã khác." };
@@ -141,7 +176,10 @@ export default function ProductScanner({ products, onAdd, onPending }) {
       <form className="flex gap-2" onSubmit={event => {
         event.preventDefault();
         const input = event.currentTarget.elements.code;
-        if (input.value.trim()) scan(input.value);
+        if (input.value.trim()) {
+          enableAudio();
+          scan(input.value);
+        }
         input.value = "";
         input.focus();
       }}>
@@ -149,15 +187,22 @@ export default function ProductScanner({ products, onAdd, onPending }) {
         <button className="min-h-11 rounded-xl bg-blue-700 px-4 font-semibold text-white">Thêm</button>
       </form>
       <div className="flex flex-wrap gap-2 text-sm font-semibold text-blue-800">
-        <button className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" aria-expanded={open} onClick={() => { setFeedback(null); setOpen(!open); }}>
+        <button className="flex min-h-11 items-center gap-2 rounded-xl bg-blue-50 px-3" aria-expanded={open} onClick={() => {
+          if (!open) enableAudio();
+          setFeedback(null);
+          setOpen(!open);
+        }}>
           <Camera size={18} /> {open ? "Đóng camera" : "Quét mã QR"}
         </button>
         <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-blue-50 px-3 focus-within:ring">
           <ImageUp size={18} /> Tải ảnh QR
-          <input type="file" accept="image/*" className="sr-only" onChange={e => {
+          <input type="file" accept="image/*" className="sr-only" onClick={enableAudio} onChange={e => {
             const file = e.target.files[0];
             e.target.value = "";
-            if (file) scan(file);
+            if (file) {
+              enableAudio();
+              scan(file);
+            }
           }} />
         </label>
       </div>
