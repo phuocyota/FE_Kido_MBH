@@ -21,12 +21,21 @@ function createLabel() {
   return { canvas, context }
 }
 
-export function drawQrLabel(url) {
+function fitText(context, text, width) {
+  if (context.measureText(text).width <= width) return text
+  let end = text.length
+  while (end > 1 && context.measureText(text.slice(0, end).trimEnd() + '…').width > width) end--
+  return text.slice(0, end).trimEnd() + '…'
+}
+
+// The name is optional; without it the QR takes the whole label.
+export function drawQrLabel(url, name) {
   const { canvas, context } = createLabel()
-  const { modules, size, moduleDots } = encodeLabelQr(url)
+  const { modules, size, moduleDots } = encodeLabelQr(url, name ? 16 : undefined)
+  if (name) context.fillText(fitText(context, name, mm(31)), WIDTH / 2, mm(3.6))
   const cell = moduleDots * PX_PER_DOT
   const left = Math.floor((WIDTH - size * cell) / 2 / PX_PER_DOT) * PX_PER_DOT
-  const top = Math.floor((HEIGHT - size * cell) / 2 / PX_PER_DOT) * PX_PER_DOT
+  const top = name ? mm(4.9) : Math.floor((HEIGHT - size * cell) / 2 / PX_PER_DOT) * PX_PER_DOT
   for (let row = 0; row < modules.size; row++) {
     for (let col = 0; col < modules.size; col++) {
       if (modules.get(row, col)) context.fillRect(left + (col + QUIET_ZONE) * cell, top + (row + QUIET_ZONE) * cell, cell, cell)

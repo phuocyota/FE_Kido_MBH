@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { Printer, Trash2 } from 'lucide-react'
 import { stockLotApi } from '../../api/stockLotApi'
 import PageHeader from '../../components/Management/PageHeader'
@@ -12,24 +12,26 @@ import { printLabelPdf } from './printLabelPdf'
 const PAGE_SIZE = 100
 const MAX_LABELS = 1000
 const MAX_OFFSET = 5
-const OFFSET_KEY = 'printLabels.offset'
+const SETTINGS_KEY = 'printLabels.offset'
+const DEFAULT_SETTINGS = { x: '0', y: '0', perRow: 2, showName: false }
 
-function loadOffset() {
-  try {
-    const { x, y } = JSON.parse(localStorage.getItem(OFFSET_KEY))
-    return { x: String(x), y: String(y) }
-  } catch {
-    return { x: '0', y: '0' }
-  }
-}
 const inputClass = 'w-full rounded-lg border border-blue-100 bg-white px-3 py-2 text-sm text-slate-900'
 const buttonClass = 'rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-40'
+
+function loadSettings() {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY)) }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
 
 export default function PrintLabels() {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState([])
   const [printError, setPrintError] = useState('')
-  const [offset, setOffset] = useState(loadOffset)
+  const [settings, setSettings] = useState(loadSettings)
+  const { perRow, showName } = settings
   const keyword = useDebouncedValue(search)
   const load = useCallback(
     (signal) => stockLotApi.getAll({ search: keyword, status: 'AVAILABLE', page: 1, size: PAGE_SIZE }, signal),
@@ -41,43 +43,44 @@ export default function PrintLabels() {
   const validCopies = selected.every(({ copies }) => Number.isInteger(Number(copies)) && Number(copies) >= 1)
   const total = validCopies ? selected.reduce((sum, { copies }) => sum + Number(copies), 0) : 0
   const canPrint = total > 0 && total <= MAX_LABELS
-  const validOffset = [offset.x, offset.y].every((value) => value !== '' && Math.abs(Number(value)) <= MAX_OFFSET)
+  const validOffset = [settings.x, settings.y].every((value) => value !== '' && Math.abs(Number(value)) <= MAX_OFFSET)
+  const images = useMemo(() => selected.map(({ lot }) => ({
+    id: lot.id, src: drawQrLabel(buildShortLotUrl({ lotId: lot.id }), showName ? lot.product?.name : ''),
+  })), [selected, showName])
   const labels = canPrint
-    ? selected.flatMap(({ image, copies }) => Array.from({ length: Number(copies) }, () => image))
+    ? selected.flatMap(({ copies }, index) => Array.from({ length: Number(copies) }, () => images[index]))
     : []
 
   const removeLot = (id) => setSelected((current) => current.filter(({ lot }) => lot.id !== id))
   const toggleLot = (lot, checked) => checked
-    ? setSelected((current) => [...current, {
-      lot, copies: 1, image: { id: lot.id, src: drawQrLabel(buildShortLotUrl({ lotId: lot.id })) },
-    }])
+    ? setSelected((current) => [...current, { lot, copies: 1 }])
     : removeLot(lot.id)
   const setCopies = (id, copies) => setSelected((current) =>
     current.map((row) => row.lot.id === id ? { ...row, copies } : row))
 
-  const changeOffset = (axis, value) => {
-    const next = { ...offset, [axis]: value }
-    setOffset(next)
-    localStorage.setItem(OFFSET_KEY, JSON.stringify(next))
+  const changeSetting = (name, value) => {
+    const next = { ...settings, [name]: value }
+    setSettings(next)
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(next))
   }
 
   function print(images) {
     setPrintError('')
     try {
-      printLabelPdf(images, { x: Number(offset.x), y: Number(offset.y) })
+      printLabelPdf(images, { x: Number(settings.x), y: Number(settings.y), perRow })
     } catch (error) {
       setPrintError(error.message)
     }
   }
 
-  const printCalibration = () => print(['TEM TRÁI', 'TEM PHẢI'].map((title) => ({ id: title, src: drawCalibrationLabel(title) })))
+  const printCalibration = () => print((perRow === 1 ? ['TEM'] : ['TEM TRÁI', 'TEM PHẢI']).map((title) => ({ id: title, src: drawCalibrationLabel(title) })))
 
   return (
     <div className="erp-page space-y-5">
       <PageHeader
         title="In tem QR theo lô"
         eyebrow="Hàng hóa / In tem"
-        description="Chọn lô và số tem cần in. Khổ giấy 70 × 22 mm, hai tem mỗi hàng. Quét QR để mở trang thông tin sản phẩm của lô."
+        description="Chọn lô và số tem cần in. Quét QR để mở trang thông tin sản phẩm của lô."
       />
       <div className="grid items-start gap-5 xl:grid-cols-2">
         <div className="min-w-0 space-y-4 rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
@@ -137,14 +140,25 @@ export default function PrintLabels() {
             ))}
           </ul>
           <details className="rounded-lg border border-blue-100 p-3">
-            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Căn chỉnh máy in</summary>
+            <summary className="cursor-pointer text-sm font-semibold text-blue-700">Khổ giấy và căn chỉnh máy in</summary>
             <div className="mt-3 space-y-3 text-sm text-slate-600">
+              <label className="grid gap-1">
+                Khổ giấy
+                <select value={perRow} onChange={(event) => changeSetting('perRow', Number(event.target.value))} className={inputClass}>
+                  <option value={1}>1 tem mỗi hàng (35 × 22 mm)</option>
+                  <option value={2}>2 tem mỗi hàng (70 × 22 mm)</option>
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={showName} onChange={(event) => changeSetting('showName', event.target.checked)} className="size-4 accent-blue-600" />
+                In thêm tên sản phẩm phía trên QR (QR sẽ nhỏ lại)
+              </label>
               <p>In tem căn chỉnh rồi đo từ mép tem đến khung. Đúng là <b>2 mm</b> ở cả bốn cạnh. Nếu lệch, nhập số mm cần dịch rồi in lại. Máy này sẽ nhớ số đã nhập.</p>
               <div className="flex flex-wrap items-end gap-3">
                 {[['x', 'Sang phải (mm)'], ['y', 'Xuống dưới (mm)']].map(([axis, label]) => (
                   <label key={axis} className="grid gap-1">
                     {label}
-                    <input type="number" min={-MAX_OFFSET} max={MAX_OFFSET} step="0.5" value={offset[axis]} onChange={(event) => changeOffset(axis, event.target.value)} className="w-28 rounded-lg border border-blue-100 px-2 py-1.5 text-right" />
+                    <input type="number" min={-MAX_OFFSET} max={MAX_OFFSET} step="0.5" value={settings[axis]} onChange={(event) => changeSetting(axis, event.target.value)} className="w-28 rounded-lg border border-blue-100 px-2 py-1.5 text-right" />
                   </label>
                 ))}
                 <button type="button" disabled={!validOffset} onClick={printCalibration} className="rounded-lg border border-blue-600 px-3 py-2 font-semibold text-blue-700 disabled:opacity-40">In tem căn chỉnh</button>
@@ -156,7 +170,7 @@ export default function PrintLabels() {
           <h3 className="text-sm font-semibold text-slate-700">Xem trước</h3>
           <div className="max-h-96 overflow-auto rounded-lg border border-dashed border-slate-300 bg-slate-100 p-5">
             {canPrint ? (
-              <div className="grid w-max grid-cols-2 gap-y-3">
+              <div className={`grid w-max gap-y-3 ${perRow === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 {labels.map((image, index) => <img key={index} src={image.src} alt={`Tem ${index + 1}`} className="w-[50mm]" />)}
               </div>
             ) : <p className="py-12 text-center text-sm text-slate-500">Chọn lô để xem trước và in tem.</p>}

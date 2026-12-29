@@ -36,6 +36,12 @@ test('lot QR keeps four whole printer dots per module within the 22 mm label', (
   assert.ok(qr.size * qr.moduleDots * 25.4 / PRINTER_DPI <= 21)
 })
 
+test('QR shrinks to three whole dots when the product name is printed', () => {
+  const qr = encodeLabelQr(buildShortLotUrl({ origin, lotId }), 16)
+  assert.equal(qr.moduleDots, 3)
+  assert.equal(decodePrintedQr(qr), buildShortLotUrl({ origin, lotId }))
+})
+
 test('malformed short codes are not treated as lots', () => {
   for (const code of ['', undefined, 'SP00001', lotId.slice(0, 20)]) assert.equal(readShortLotCode(code), '')
 })
