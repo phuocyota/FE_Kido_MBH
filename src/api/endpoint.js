@@ -55,6 +55,11 @@ export const API = {
     ORDER: (orderId) => withApiPrefix(`/auto-debit/orders/${orderId}`),
   },
 
+  ZALO_CHECKOUT: {
+    COD_PARAMS: (orderId) => withApiPrefix(`/zalo-checkout/orders/${orderId}/cod-params`),
+    LINK: (orderId) => withApiPrefix(`/zalo-checkout/orders/${orderId}/link`),
+  },
+
   MOMO: {
     CREATE: (orderId) => withApiPrefix(`/momo/create/${orderId}`),
     TOPUP: withApiPrefix("/momo/topup"),

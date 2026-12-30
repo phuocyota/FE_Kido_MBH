@@ -9,6 +9,7 @@ import vnpay from "../../assets/vnpay.png";
 import { addMyCartItem, clearMyCart, completeMyCart } from "../../api/cart";
 import { getAutoDebitOrder, getMyAutoDebitAccount } from "../../api/autoDebit";
 import { createMomoPayment } from "../../api/momo";
+import { registerZaloCodOrder } from "../../api/zaloCheckout";
 
 const CHECKOUT_KEY = "parentOrderCheckout";
 const POLL_INTERVAL = 3000;
@@ -197,10 +198,15 @@ export default function Payment() {
       if (sessionStorage.getItem(CHECKOUT_KEY) === raw) {
         sessionStorage.removeItem(CHECKOUT_KEY);
       }
+      const orderId = result?.order?.id;
+      if (selectedMethod.id === "CASH" && orderId) {
+        registerZaloCodOrder(orderId).catch((error) => {
+          console.error("Zalo COD registration error:", error);
+        });
+      }
       if (!mounted.current) return;
       setSubmitted(true);
 
-      const orderId = result?.order?.id;
       const orderCode = result?.order?.orderCode || orderId || "OK";
 
       if (selectedMethod.id === "MOMO") {
