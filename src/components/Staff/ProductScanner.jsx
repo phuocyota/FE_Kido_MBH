@@ -1,11 +1,35 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from "react";
 import jsQR from "jsqr";
+import readerUrl from "zxing-wasm/reader/zxing_reader.wasm?url";
 import { Camera, ImageUp, SwitchCamera } from "lucide-react";
 import { isLotExpired, readLotReference } from "../../utils/productQr";
 import { traceProduct } from "../../api/products";
 
-function decodePixels({ data, width, height }, inversionAttempts) {
-  return jsQR(data, width, height, { inversionAttempts })?.data;
+let readerLoading, readBarcodes;
+
+async function loadReader() {
+  const reader = await import("zxing-wasm/reader");
+  await reader.prepareZXingModule({
+    overrides: { locateFile: () => readerUrl },
+    fireImmediately: true,
+  });
+  readBarcodes = reader.readBarcodes;
+}
+
+async function decodePixels(pixels, { upload = false } = {}) {
+  // Keep camera frames flowing through jsQR while the local WASM loads.
+  readerLoading ??= loadReader().catch(() => {});
+  if (upload) await readerLoading;
+  if (readBarcodes) {
+    try {
+      const [result] = await readBarcodes(pixels, {
+        formats: ["QRCode"], maxNumberOfSymbols: 1, tryHarder: true,
+      });
+      if (result?.text || !upload) return result?.text;
+    } catch { /* Retry this frame with jsQR. */ }
+  }
+  const { data, width, height } = pixels;
+  return jsQR(data, width, height, { inversionAttempts: upload ? "attemptBoth" : "dontInvert" })?.data;
 }
 
 function decodeImage(source, width, height) {
@@ -15,7 +39,7 @@ function decodeImage(source, width, height) {
   canvas.height = Math.round(height * scale);
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return decodePixels(ctx.getImageData(0, 0, canvas.width, canvas.height), "attemptBoth");
+  return decodePixels(ctx.getImageData(0, 0, canvas.width, canvas.height), { upload: true });
 }
 
 async function readImage(file) {
@@ -24,7 +48,7 @@ async function readImage(file) {
     const image = new Image();
     image.src = url;
     await image.decode();
-    return decodeImage(image, image.naturalWidth, image.naturalHeight);
+    return await decodeImage(image, image.naturalWidth, image.naturalHeight);
   } catch {
     throw new Error("Không đọc được ảnh QR.");
   } finally {
@@ -85,20 +109,12 @@ function exposureController(track) {
 
 const passesPerCycle = 3;
 
-async function createFrameDecoder(track) {
+function createFrameDecoder(track) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  let detector;
-  try {
-    const formats = await window.BarcodeDetector?.getSupportedFormats();
-    if (formats?.includes("qr_code")) {
-      detector = new window.BarcodeDetector({ formats: ["qr_code"] });
-    }
-  } catch { /* Native detection is optional. */ }
-
   const adjustExposure = exposureController(track);
   let pass = 0;
-  return async source => {
+  return source => {
     const { videoWidth: width, videoHeight: height } = source;
     // Start with the entire object-cover preview, then zoom, then enhance the full view.
     const full = Math.min(width, height);
@@ -110,19 +126,12 @@ async function createFrameDecoder(track) {
       canvas.width = canvas.height = size;
     }
     ctx.drawImage(source, (width - side) / 2, (height - side) / 2, side, side, 0, 0, size, size);
-    const pixels = enhance || !detector ? ctx.getImageData(0, 0, size, size) : null;
+    const pixels = ctx.getImageData(0, 0, size, size);
     if (enhance) {
       adjustExposure(pixels.data);
       enhanceFrame(pixels);
-      if (detector) ctx.putImageData(pixels, 0, 0);
     }
-    if (!detector) return decodePixels(pixels, "dontInvert");
-    try {
-      const [result] = await detector.detect(canvas);
-      return result?.rawValue;
-    } catch {
-      detector = null; // Fall back to jsQR on the next frame.
-    }
+    return decodePixels(pixels);
   };
 }
 
@@ -223,7 +232,7 @@ function CameraPreview({ facingMode, onScan, onError }) {
           localStorage.setItem(cameraKey, facingMode);
         } catch { /* Storage is optional. */ }
         enableContinuousFocus(stream);
-        decodeFrame = await createFrameDecoder(stream.getVideoTracks()[0]);
+        decodeFrame = createFrameDecoder(stream.getVideoTracks()[0]);
         // Camera startup time does not count as time without a code.
         lastSeen = performance.now();
         frame();
