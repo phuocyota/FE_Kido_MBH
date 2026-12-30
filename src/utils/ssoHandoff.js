@@ -10,6 +10,15 @@ function readPayload(token) {
   return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
+export function isTokenExpired(token) {
+  try {
+    const exp = readPayload(token)?.exp;
+    return Number.isFinite(exp) && exp <= Date.now() / 1000;
+  } catch {
+    return false;
+  }
+}
+
 export function consumeSsoHandoff() {
   try {
     const cookie = document.cookie.split(/;\s*/).find((item) => item.startsWith(cookiePrefix));

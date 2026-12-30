@@ -11,6 +11,10 @@ const withApiPrefix = (path) => {
 export const API = {
   AUTH: {
     LOGIN: `${API_BASE_URL}/auth/login`,
+    ZALO_ACCOUNTS: `${API_BASE_URL}/auth/zalo/accounts`,
+    ZALO_LOGIN: `${API_BASE_URL}/auth/zalo/login`,
+    ZALO_LINK: `${API_BASE_URL}/auth/zalo/link`,
+    ZALO_UNLINK: `${API_BASE_URL}/auth/zalo/unlink`,
   }, 
 
  

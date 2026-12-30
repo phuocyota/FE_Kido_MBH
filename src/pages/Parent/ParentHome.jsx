@@ -99,7 +99,7 @@ const [avatarError, setAvatarError] = useState("");
     localStorage.removeItem("userId");
     localStorage.removeItem("parent_branch_id");
     localStorage.removeItem("parent_advance_limit");
-    navigate("/login");
+    navigate("/login", { state: { loggedOut: true } });
   };
 
   const user = homeData?.user;

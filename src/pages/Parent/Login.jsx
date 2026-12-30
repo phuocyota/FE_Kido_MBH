@@ -1,13 +1,41 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useEffectEvent } from "react";
 import bg from "../../assets/can-tin-so.png";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import defaultAvatar from "../../assets/avatar.png";
+import { buildAssetUrl } from "../../api/client";
+import { getZaloAccounts, loginZalo, linkZalo, unlinkZalo } from "../../api/zaloAuth";
 import { loginPortal } from "../../api/auth";
 import { saveStudentSession } from "../../utils/ssoHandoff";
 import { transferSession } from "../../utils/ssoPortal";
 
 const logo = "/kido.jpg";
+
+async function linkIfNeeded(accounts, userId, username, password) {
+      let controller;
+      let timer;
+      try {
+            controller = new AbortController();
+            // Dùng chung hạn 5 giây nếu danh sách tài khoản vẫn đang tải.
+            const timeout = new Promise((_, reject) => {
+                  timer = setTimeout(reject, 5000);
+            });
+            const students = await Promise.race([accounts, timeout]);
+            if (students.some((item) => String(item.userId) === String(userId))) return;
+
+            const result = await Promise.race([
+                  linkZalo(username.trim(), password, controller.signal),
+                  timeout,
+            ]);
+            if (!result?.linked) throw new Error();
+      } catch {
+            controller?.abort();
+            console.error("Không thể liên kết tài khoản Zalo");
+      } finally {
+            clearTimeout(timer);
+      }
+}
 
 export default function Login() {
       const [username, setUsername] = useState("");
@@ -15,6 +43,13 @@ export default function Login() {
       const [showPass, setShowPass] = useState(false);
       const [loading, setLoading] = useState(false);
 
+      const inMiniApp = window.parent !== window;
+      const { state } = useLocation();
+      const [remember, setRemember] = useState(true);
+      const [students, setStudents] = useState([]);
+      const [zaloBusy, setZaloBusy] = useState(false);
+      const accounts = useRef(null);
+      const formRevision = useRef(0);
       const inputRef = useRef(null);
       const navigate = useNavigate();
 
@@ -23,7 +58,64 @@ export default function Login() {
             inputRef.current?.focus();
       }, []);
 
+      const finishLogin = (data) => {
+            saveStudentSession(data.userId, data.accessToken);
+            toast.success("Đăng nhập thành công 🎉");
+            navigate("/");
+      };
+
+      const handleZaloLogin = async (userId, automatic = false) => {
+            const revision = formRevision.current;
+            setZaloBusy(true);
+            try {
+                  const data = await loginZalo(userId);
+                  if (!inputRef.current || revision !== formRevision.current) return;
+                  if (data?.userType !== "STUDENT" || !data.accessToken) throw new Error();
+                  finishLogin(data);
+            } catch {
+                  if (!automatic && revision === formRevision.current) toast.error("Không thể đăng nhập bằng Zalo");
+            } finally {
+                  setZaloBusy(false);
+            }
+      };
+
+      const showAccounts = useEffectEvent((items) => {
+            setStudents(items);
+            if (items.length === 1 && !state?.loggedOut && formRevision.current === 0) {
+                  handleZaloLogin(items[0].userId, true);
+            }
+      });
+
+      useEffect(() => {
+            if (!inMiniApp) return;
+            let active = true;
+            accounts.current = getZaloAccounts()
+                  .then((items) => Array.isArray(items) ? items.filter((item) => item?.userId != null) : [])
+                  .catch(() => []);
+            accounts.current.then((items) => {
+                  if (active) showAccounts(items);
+            });
+            return () => { active = false; };
+      }, [inMiniApp]);
+
+      const handleUnlink = async ({ userId, fullName }) => {
+            if (!window.confirm(`Gỡ liên kết Zalo của ${fullName}?`)) return;
+            setZaloBusy(true);
+            try {
+                  const result = await unlinkZalo(userId);
+                  if (result?.linked !== false) throw new Error();
+                  const remaining = students.filter((item) => item.userId !== userId);
+                  accounts.current = Promise.resolve(remaining);
+                  setStudents(remaining);
+            } catch {
+                  toast.error("Không thể gỡ liên kết Zalo");
+            } finally {
+                  setZaloBusy(false);
+            }
+      };
+
       const handleLogin = async () => {
+            formRevision.current += 1;
             if (!username.trim() || !password) {
                   toast.error("Vui lòng nhập đầy đủ thông tin");
                   return;
@@ -44,9 +136,10 @@ export default function Login() {
                         return;
                   }
 
-                  saveStudentSession(data.userId, data.accessToken);
-                  toast.success("Đăng nhập thành công 🎉");
-                  navigate("/");
+                  if (inMiniApp && remember) {
+                        await linkIfNeeded(accounts.current, data.userId, username, password);
+                  }
+                  finishLogin(data);
             } catch (error) {
                   toast.error(error?.status === 401
                         ? "Tài khoản hoặc mật khẩu không đúng"
@@ -84,8 +177,36 @@ export default function Login() {
                               </p>
                         </div>
 
+                        {students.length > 0 && (
+                              <section className="mb-5 space-y-2">
+                                    <h2 className="text-sm font-semibold text-gray-700">Tiếp tục với Zalo</h2>
+                                    {students.map((student) => (
+                                          <div key={student.userId} className="flex items-center rounded-xl bg-blue-50">
+                                                <button
+                                                      disabled={loading || zaloBusy}
+                                                      onClick={() => handleZaloLogin(student.userId)}
+                                                      className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left disabled:opacity-60"
+                                                >
+                                                      <img src={buildAssetUrl(student.avatar) || defaultAvatar} alt="" className="size-10 rounded-full object-cover" />
+                                                      <span className="min-w-0">
+                                                            <span className="block truncate text-sm font-semibold text-blue-800">{student.fullName}</span>
+                                                            <span className="block truncate text-xs text-gray-600">{student.className}</span>
+                                                      </span>
+                                                </button>
+                                                <button
+                                                      disabled={loading || zaloBusy}
+                                                      onClick={() => handleUnlink(student)}
+                                                      className="p-3 text-xs text-gray-600 hover:text-red-600"
+                                                >
+                                                      Gỡ
+                                                </button>
+                                          </div>
+                                    ))}
+                              </section>
+                        )}
+
                         {/* INPUT */}
-                        <div className="space-y-4">
+                        <div className="space-y-4" onChangeCapture={() => { formRevision.current += 1; }}>
 
                               {/* Mã học sinh hoặc email */}
                               <input
@@ -129,6 +250,17 @@ export default function Login() {
                                     </button>
                               </div>
                         </div>
+
+                        {inMiniApp && (
+                              <label className="mt-4 flex items-center gap-2 text-sm text-gray-700">
+                                    <input
+                                          type="checkbox"
+                                          checked={remember}
+                                          onChange={(e) => setRemember(e.target.checked)}
+                                    />
+                                    Lần sau đăng nhập bằng Zalo
+                              </label>
+                        )}
 
                         {/* Quên mật khẩu */}
                         <div className="text-right mt-2">
