@@ -4,6 +4,10 @@ export const API = {
   AUTH: {
     LOGIN: `${API_BASE_URL}/auth/login`,
     LOGIN_STUDENT: `${API_BASE_URL}/auth/login/student`,
+    ZALO_ACCOUNTS: `${API_BASE_URL}/auth/zalo/accounts`,
+    ZALO_LOGIN: `${API_BASE_URL}/auth/zalo/login`,
+    ZALO_LINK: `${API_BASE_URL}/auth/zalo/link`,
+    ZALO_UNLINK: `${API_BASE_URL}/auth/zalo/unlink`,
     LOGIN_CASHIER: `${API_BASE_URL}/auth/login/cashier`,
   },
   PRODUCTS: {

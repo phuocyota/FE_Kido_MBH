@@ -1,13 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, User, Lock } from "lucide-react";
 import { Mail } from "lucide-react";
 import logo from "../../assets/kido.webp";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 // import RegisterFace from "../../components/FaceId/RegisterFace";
-import { loginByCard } from "../../api/auth";
+import { buildAssetUrl } from "../../api/client";
+import defaultAvatar from "../../assets/avatar.png";
+import { getZaloAccounts, loginZalo, linkZalo, unlinkZalo } from "../../api/zaloAuth";
 import bgImage from "../../assets/anh-can-tin-so-2.webp";
-import { loginCashier } from "../../api/auth";
+import { loginByCard, loginCashier } from "../../api/auth";
 import { isKitchenToken, saveAuthSession } from "../../api/session";
 
 // 👉 import component Face (bạn đã làm ở trên)
@@ -21,50 +23,98 @@ export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const scanBufferRef = useRef([]);
-  const cardLoginInFlightRef = useRef(false);
+  const inMiniApp = window.parent !== window;
+  const [accounts, setAccounts] = useState([]);
+  const [remember, setRemember] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
 
-  // nhân viên login 
-  const handleLoginCashier = async () => {
-  try {
+  useEffect(() => {
+    if (!inMiniApp) return;
+    const controller = new AbortController();
+    getZaloAccounts(controller.signal)
+      .then((items) => {
+        if (!controller.signal.aborted && Array.isArray(items)) {
+          setAccounts(items.filter((item) => item?.userId != null));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [inMiniApp]);
 
-    const authData = await loginCashier({ username, password });
+  const handleLoginCashier = async (userId) => {
+    if (inFlight.current) return;
+    const viaZalo = userId != null;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      const authData = viaZalo
+        ? await loginZalo(userId)
+        : await loginCashier({ username, password });
 
-    if (!isKitchenToken(authData.accessToken)) {
-      throw new Error("Tài khoản không có quyền bếp");
+      if (!authData?.accessToken || !isKitchenToken(authData.accessToken)) {
+        throw new Error("Tài khoản không có quyền bếp");
+      }
+
+      saveAuthSession(authData);
+      localStorage.setItem("isLogin", "true");
+      localStorage.setItem("userId", authData.userId);
+      localStorage.setItem("userType", authData.userType);
+      localStorage.setItem("deviceId", authData.deviceId);
+      localStorage.setItem("fullName", authData.fullName);
+      localStorage.setItem("avatar", authData.avatar || "");
+
+      if (!viaZalo && inMiniApp && remember) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          await linkZalo(username.trim(), password, controller.signal);
+        } catch {
+          // Liên kết là tùy chọn, vẫn tiếp tục với phiên vừa đăng nhập.
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      toast.success("Đăng nhập thành công");
+      navigate("/kitchen");
+    } catch (error) {
+      toast.error(viaZalo ? "Không thể đăng nhập bằng Zalo" : error?.message || "Đăng nhập thất bại");
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
     }
+  };
 
-    saveAuthSession(authData);
-    localStorage.setItem("isLogin", "true");
-    localStorage.setItem("userId", authData.userId);
-    localStorage.setItem("userType", authData.userType);
-    localStorage.setItem("deviceId", authData.deviceId);
-    localStorage.setItem("fullName", authData.fullName);
-localStorage.setItem("avatar", authData.avatar || "");
+  const handleUnlink = async ({ userId, fullName }) => {
+    if (inFlight.current || !window.confirm(`Gỡ liên kết Zalo của ${fullName}?`)) return;
+    inFlight.current = true;
+    setBusy(true);
+    try {
+      const result = await unlinkZalo(userId);
+      if (result?.linked !== false) throw new Error();
+      setAccounts((items) => items.filter((item) => item.userId !== userId));
+    } catch {
+      toast.error("Không thể gỡ liên kết Zalo");
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  };
 
-    toast.success("Đăng nhập thành công");
-
-    navigate("/kitchen");
-
-  } catch (error) {
-    toast.error(error?.message || "Đăng nhập thất bại");
-  }
-};
-
-  const handleCardLogin = async (cardId) => {
+  const handleCardLogin = useCallback(async (cardId) => {
     const normalizedCardId = String(cardId || "").trim();
 
-    if (!normalizedCardId || cardLoginInFlightRef.current) return;
+    if (!normalizedCardId || inFlight.current) return;
 
     try {
-      cardLoginInFlightRef.current = true;
+      inFlight.current = true;
+      setBusy(true);
       const authData = await loginByCard(normalizedCardId);
 
       if (!authData?.accessToken) {
         throw new Error("Dang nhap the thanh cong nhung thieu accessToken");
       }
-
-      console.log("CARD LOGIN AUTH:", authData);
-
 
       saveAuthSession(authData);
       toast.success("Dang nhap bang the thanh cong");
@@ -72,9 +122,10 @@ localStorage.setItem("avatar", authData.avatar || "");
     } catch (error) {
       toast.error(error?.message || "The chua duoc gan tai khoan");
     } finally {
-      cardLoginInFlightRef.current = false;
+      inFlight.current = false;
+      setBusy(false);
     }
-  };
+  }, [navigate]);
 
   useEffect(() => {
     const SCAN_RESET_MS = 500;
@@ -122,11 +173,7 @@ localStorage.setItem("avatar", authData.avatar || "");
     return () => {
       window.removeEventListener("keydown", onKeyDown, true);
     };
-  }, []);
-
-  const handleLogin = () => {
-    toast.error("Vui long quet the NFC");
-  };
+  }, [handleCardLogin]);
 
   return (
     <div
@@ -175,6 +222,40 @@ localStorage.setItem("avatar", authData.avatar || "");
 
         {/* ================= TAB CONTENT ================= */}
 
+        {inMiniApp && accounts.length > 0 && (
+          <section className="mb-5 space-y-2">
+            <h2 className="text-sm font-semibold text-gray-700">Tiếp tục với Zalo</h2>
+            {accounts.map((account) => (
+              <div key={account.userId} className="flex items-center rounded-xl bg-blue-50">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleLoginCashier(account.userId)}
+                  className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left disabled:opacity-60"
+                >
+                  <img
+                    src={buildAssetUrl(account.avatar) || defaultAvatar}
+                    alt=""
+                    className="size-10 shrink-0 rounded-full object-cover"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-blue-800">{account.fullName}</span>
+                    <span className="block truncate text-xs text-gray-600">{account.email}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleUnlink(account)}
+                  className="p-3 text-sm text-gray-600 hover:text-red-600 disabled:opacity-60"
+                >
+                  Gỡ
+                </button>
+              </div>
+            ))}
+          </section>
+        )}
+
         {/* 🧑‍💻 LOGIN ACCOUNT */}
         {tab === "account" && (
           <form
@@ -217,6 +298,22 @@ localStorage.setItem("avatar", authData.avatar || "");
               </div>
             </div>
 
+            {inMiniApp && (
+              <label className="flex items-start gap-2 text-sm text-gray-700">
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={remember}
+                  disabled={busy}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                <span>
+                  Lần sau đăng nhập bằng Zalo
+                  <small className="block text-xs text-gray-500">Chỉ bật khi đây là Zalo của riêng bạn</small>
+                </span>
+              </label>
+            )}
+
             <div className="text-right">
               <span className="text-sm text-blue-600 cursor-pointer hover:underline">
                 Quên mật khẩu?
@@ -225,7 +322,8 @@ localStorage.setItem("avatar", authData.avatar || "");
 
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+              disabled={busy}
+              className="w-full bg-blue-600 text-white py-3 rounded-xl font-medium hover:bg-blue-700 transition disabled:opacity-60"
             >
               Đăng nhập
             </button>
