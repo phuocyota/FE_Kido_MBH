@@ -37,6 +37,7 @@ const menu = [
     children: [
       { name: "Danh mục", path: "/products", match: ["/meal-items"] },
       { name: "Thiết lập giá", path: "/price-book" },
+      { name: "In tem QR theo lô", path: "/print-labels" },
       {
         name: "Kho",
         path: "/warehouse",

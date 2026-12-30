@@ -1,3 +1,5 @@
+import { readShortLotCode } from "../QR/lotTraceUrl.js";
+
 export const isLookupReference = (value) => typeof value === "string" && value.length <= 200 && /^[\p{L}\p{N}][\p{L}\p{N}_.-]*$/u.test(value);
 
 export function buildLookupPageUrl(lotId, origin = window.location.origin) {
@@ -13,6 +15,8 @@ export function readLookupReference(value) {
   try {
     const url = new URL(input, "https://lookup.local");
     if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+    const shortId = readShortLotCode(url.pathname.match(/^\/q\/([^/]+)$/i)?.[1]);
+    if (shortId) return shortId;
     const hash = new URLSearchParams(url.hash.slice(1));
     const id = url.searchParams.get("lotId") || url.searchParams.get("id") || hash.get("lotId") || hash.get("id");
     if (isLookupReference(id)) return id;
