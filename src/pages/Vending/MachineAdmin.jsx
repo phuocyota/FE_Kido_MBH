@@ -29,7 +29,7 @@ function Page({ children, ...header }) {
   );
 }
 
-export function MachineList({ branchId, writable }) {
+export function MachineList({ branchId, writable, isAdmin }) {
   const [filters, setFilters] = useState({ branchId, status: "", page: 1, size: 10 });
   const [search, setSearch] = useState("");
   const options = useResource(useCallback(() => branches(branchId), [branchId]));
@@ -87,9 +87,11 @@ export function MachineList({ branchId, writable }) {
         <Button small to={`machines/${m.id}/edit`}>
           Sửa
         </Button>
-        <Button small danger disabled={pending} onClick={() => remove(m)}>
-          Xóa
-        </Button>
+        {isAdmin && (
+          <Button small danger disabled={pending} onClick={() => remove(m)}>
+            Xóa
+          </Button>
+        )}
       </div>
     );
 
@@ -97,7 +99,7 @@ export function MachineList({ branchId, writable }) {
     <Page
       title="Máy bán hàng"
       actions={
-        writable && (
+        isAdmin && (
           <Button primary to="machines/new">
             + Thêm máy
           </Button>
