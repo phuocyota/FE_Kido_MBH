@@ -24,13 +24,13 @@ export default function Vending() {
         path="machines"
         element={
           scoped ? (
-            <MachineList branchId={branchId} writable={writable} />
+            <MachineList branchId={branchId} writable={writable} isAdmin={role === "ADMIN"} />
           ) : (
             <p role="alert">Tài khoản chưa có chi nhánh.</p>
           )
         }
       />
-      <Route path="machines/new" element={form} />
+      <Route path="machines/new" element={role === "ADMIN" ? form : redirect} />
       <Route
         path="machines/:id"
         element={scoped ? <MachineDetail branchId={branchId} writable={writable} /> : redirect}
