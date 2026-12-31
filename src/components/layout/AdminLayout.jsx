@@ -52,6 +52,7 @@ const menu = [
     icon: Users,
     children: [
       { name: "Danh sách khách hàng", path: "/customers" },
+      { name: "Quản lý thẻ", path: "/customer-cards" },
       { name: "Lịch sử ví thành viên", path: "/wallet-transactions" },
     ],
   },
@@ -60,18 +61,7 @@ const menu = [
     name: "Máy bán hàng",
     icon: Refrigerator,
     children: [
-      { name: "Tổng quan", path: "/vending", exact: true },
       { name: "Danh sách máy", path: "/vending/machines", match: ["/vending/machines/"] },
-      { name: "Sản phẩm", path: "/vending/products", match: ["/vending/products/categories"] },
-      { name: "Kho hàng", path: "/vending/inventory", match: ["/vending/inventory/restock", "/vending/inventory/history"] },
-      { name: "Giao dịch", path: "/vending/transactions", match: ["/vending/transactions/"] },
-      { name: "Thẻ & ví", path: "/vending/cards", match: ["/vending/cards/"] },
-      { name: "Khách hàng", path: "/vending/customers", match: ["/vending/customers/"] },
-      { name: "Báo cáo", path: "/vending/reports" },
-      { name: "Cảnh báo", path: "/vending/alerts" },
-      { name: "Bảo trì", path: "/vending/maintenance" },
-      { name: "Quảng cáo", path: "/vending/advertising" },
-      { name: "Cài đặt", path: "/vending/settings" },
     ],
   },
   { name: "Bán trú", path: "/boarding-orders", icon: UtensilsCrossed },
@@ -118,16 +108,8 @@ function isItemActive(pathname, item) {
 
 function getTrail(pathname) {
   const [, section, resource, id, action] = pathname.split("/");
-  if (section === "vending" && id) {
-    const title = {
-      machines: id === "new" ? "Lắp đặt máy mới" : action === "edit" ? "Chỉnh sửa máy" : action === "simulator" ? "Mô phỏng mua hàng" : "Chi tiết máy",
-      products: "Danh mục sản phẩm",
-      inventory: id === "history" ? "Lịch sử kho" : "Thao tác tồn kho",
-      transactions: "Chi tiết giao dịch",
-      cards: id === "top-ups" ? "Lịch sử nạp tiền" : "Chi tiết thẻ",
-      customers: "Chi tiết khách hàng",
-    }[resource];
-    if (title) return ["Máy bán hàng", title];
+  if (section === "vending" && resource === "machines" && id) {
+    return ["Máy bán hàng", id === "new" ? "Thêm máy" : action === "edit" ? "Chỉnh sửa máy" : "Chi tiết máy"];
   }
   for (const item of menu) {
     if (item.children) {

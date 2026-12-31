@@ -40,6 +40,7 @@ import PaymentVoucher from "./pages/CashManagement/PaymentVoucher";
 import CashManagement from "./pages/CashManagement/CashManagement";
 import MealItems from "./pages/MealItems/MealItems";
 import Customers from "./pages/Customers/Customers";
+import CustomerCards from "./pages/Customers/CustomerCards";
 import WalletTransactions from "./pages/Customers/WalletTransactions";
 import { authApi } from "./api";
 import { readShortLotCode } from "./components/QR/lotTraceUrl";
@@ -102,6 +103,7 @@ const App = () => {
                   <Route path="/pay-sheet" element={<PaySheet />} />
                   <Route path="/suppliers" element={<Suppliers />} />
                   <Route path="/customers" element={<Customers />} />
+                  <Route path="/customer-cards" element={<CustomerCards />} />
                   <Route path="/wallet-transactions" element={<WalletTransactions />} />
                   <Route path="/orders" element={<Orders />} />
                   <Route

@@ -25,6 +25,7 @@ function CustomerForm({ onClose, onSaved, initialData }) {
     customerCode: initialData?.customerCode || "",
     fullName: initialData?.fullName || "",
     phone: initialData?.phone || "",
+    cardId: "",
     status: initialData?.status?.toUpperCase() || "ACTIVE",
     type: initialData?.type || "GUEST",
     debtLimit: initialData?.debtLimit ?? 50000,
@@ -104,20 +105,21 @@ function CustomerForm({ onClose, onSaved, initialData }) {
         savedCustomer = await customerApi.update(initialData.id, payload);
         toast.success("Cập nhật thông tin khách hàng thành công");
       } else {
+        const cardId = formData.cardId.trim();
+        if (cardId) payload.cardId = cardId;
         savedCustomer = await customerApi.create(payload);
         toast.success("Thêm khách hàng mới thành công");
       }
       onSaved?.(savedCustomer);
       onClose();
     } catch (err) {
-      if (!initialData && err.response?.status === 409) {
+      const message = [err.response?.data?.message || "Không thể lưu thông tin khách hàng"]
+        .flat()
+        .join("\n");
+      if (!initialData && err.response?.status === 409 && message.startsWith("Mã khách hàng")) {
         setCodeError("Mã khách hàng đã tồn tại. Vui lòng lấy mã mới.");
       }
-      toast.error(
-        [err.response?.data?.message || "Không thể lưu thông tin khách hàng"]
-          .flat()
-          .join("\n"),
-      );
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -200,6 +202,27 @@ function CustomerForm({ onClose, onSaved, initialData }) {
                 className="h-10 w-full rounded-xl border border-gray-300 px-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
               />
             </div>
+            {!initialData && (
+              <div>
+                <label htmlFor="cardId" className="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1">
+                  Mã thẻ (nếu có)
+                </label>
+                <input
+                  id="cardId"
+                  type="text"
+                  name="cardId"
+                  value={formData.cardId}
+                  onChange={handleChange}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") e.preventDefault();
+                  }}
+                  placeholder="Quẹt thẻ hoặc nhập mã"
+                  maxLength={64}
+                  autoComplete="off"
+                  className="h-10 w-full rounded-xl border border-gray-300 px-3 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none"
+                />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-4">
