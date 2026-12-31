@@ -145,7 +145,7 @@ export default function Payment() {
   const student = checkout?.student;
   const isZaloPay = linkedAccount?.bankCode === "ZALOPAY";
   const linkedBankLabel = linkedAccount &&
-    `Trích nợ ${isZaloPay ? "ví ZaloPay" : "tài khoản ngân hàng"} •••• ${linkedAccount.sourceNumberLast4}`;
+    `Trích nợ ${isZaloPay ? "ví Zalopay" : "tài khoản ngân hàng"} •••• ${linkedAccount.sourceNumberLast4}`;
 
   const closeDebitResult = () => {
     pollController.current?.abort();
@@ -436,8 +436,8 @@ export default function Payment() {
           >
             <h2 id="debit-result-title" className="text-xl font-bold text-gray-800">
               {debitResult.status === "FAILED"
-                ? `Trích nợ ${isZaloPay ? "ví ZaloPay" : "ngân hàng"} thất bại`
-                : `Đang chờ ${isZaloPay ? "ZaloPay" : "ngân hàng"} xác nhận`}
+                ? `Trích nợ ${isZaloPay ? "ví Zalopay" : "ngân hàng"} thất bại`
+                : `Đang chờ ${isZaloPay ? "Zalopay" : "ngân hàng"} xác nhận`}
             </h2>
             <p className="mt-2 text-sm text-gray-600">Mã đơn</p>
             <p className="mt-3 break-words text-2xl font-bold text-indigo-600">

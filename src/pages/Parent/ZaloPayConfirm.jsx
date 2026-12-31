@@ -25,7 +25,7 @@ export default function ZaloPayConfirm({ account, onLinked, onFailed, onRestart 
         if (controller.signal.aborted) return;
         if (result?.status === "ACTIVE") return callbacks.current.onLinked(result);
         if (result?.status === "FAILED") {
-          return callbacks.current.onFailed("Chưa liên kết được ví ZaloPay. Vui lòng làm lại.");
+          return callbacks.current.onFailed("Chưa liên kết được ví Zalopay. Vui lòng làm lại.");
         }
       } catch (err) {
         if (controller.signal.aborted) return;
@@ -53,11 +53,11 @@ export default function ZaloPayConfirm({ account, onLinked, onFailed, onRestart 
 
   return (
     <div className="space-y-4">
-      <h2 className="font-semibold text-gray-800">Xác nhận trong ZaloPay</h2>
+      <h2 className="font-semibold text-gray-800">Xác nhận trong Zalopay</h2>
       <p className="text-sm leading-6 text-gray-700">
         {openInApp
-          ? "Bấm nút bên dưới để mở ứng dụng ZaloPay và xác nhận liên kết, sau đó quay lại trang này."
-          : "Bấm nút bên dưới để mở trang ZaloPay, rồi dùng ứng dụng ZaloPay trên điện thoại quét mã QR và xác nhận liên kết."}
+          ? "Bấm nút bên dưới để mở ứng dụng Zalopay và xác nhận liên kết, sau đó quay lại trang này."
+          : "Bấm nút bên dưới để mở trang Zalopay, rồi dùng ứng dụng Zalopay trên điện thoại quét mã QR và xác nhận liên kết."}
       </p>
       {isHttps(link) && (
         <a
@@ -65,10 +65,10 @@ export default function ZaloPayConfirm({ account, onLinked, onFailed, onRestart 
           {...(openInApp ? {} : { target: "_blank", rel: "noopener noreferrer" })}
           className="block w-full rounded-xl bg-blue-600 px-4 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
         >
-          {openInApp ? "Mở ứng dụng ZaloPay" : "Mở trang quét mã QR"}
+          {openInApp ? "Mở ứng dụng Zalopay" : "Mở trang quét mã QR"}
         </a>
       )}
-      <p role="status" className="text-center text-sm text-gray-600">Đang chờ xác nhận từ ZaloPay...</p>
+      <p role="status" className="text-center text-sm text-gray-600">Đang chờ xác nhận từ Zalopay...</p>
       <button
         type="button"
         onClick={onRestart}

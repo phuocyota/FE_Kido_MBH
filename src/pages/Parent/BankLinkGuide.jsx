@@ -76,12 +76,12 @@ export default function BankLinkGuide() {
       </section>
 
       <section className="space-y-4 rounded-3xl border border-white/60 bg-white/90 p-4 shadow-sm sm:p-6">
-        <h2 className="text-lg font-bold text-gray-900">Cách liên kết ví ZaloPay</h2>
+        <h2 className="text-lg font-bold text-gray-900">Cách liên kết ví Zalopay</h2>
         <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-blue-600">
-          <li>Mở <strong>Liên kết ngân hàng</strong> và chọn <strong>Ví ZaloPay</strong>.</li>
-          <li>Nhập tên chủ ví, số CCCD và số điện thoại đúng như đã đăng ký với ZaloPay. Đọc và đồng ý điều khoản, rồi bấm <strong>Liên kết ví ZaloPay</strong>.</li>
-          <li>Trên điện thoại, bấm <strong>Mở ứng dụng ZaloPay</strong>. Trên máy tính, bấm <strong>Mở trang quét mã QR</strong> rồi quét mã bằng ứng dụng ZaloPay.</li>
-          <li>Xác nhận trong ứng dụng ZaloPay, sau đó quay lại trang này và đợi thông báo <strong>Đã liên kết ví ZaloPay</strong>.</li>
+          <li>Mở <strong>Liên kết ngân hàng</strong> và chọn <strong>Ví Zalopay</strong>.</li>
+          <li>Nhập tên chủ ví, số CCCD và số điện thoại đúng như đã đăng ký với Zalopay. Đọc và đồng ý điều khoản, rồi bấm <strong>Liên kết ví Zalopay</strong>.</li>
+          <li>Trên điện thoại, bấm <strong>Mở ứng dụng Zalopay</strong>. Trên máy tính, bấm <strong>Mở trang quét mã QR</strong> rồi quét mã bằng ứng dụng Zalopay.</li>
+          <li>Xác nhận trong ứng dụng Zalopay, sau đó quay lại trang này và đợi thông báo <strong>Đã liên kết ví Zalopay</strong>.</li>
         </ol>
       </section>
 
