@@ -75,7 +75,6 @@ function Command({ m, title, close }) {
           data={{
             "Doanh thu thuần": money(revenue(orders)),
             "Đơn thành công": orders.filter((o) => o.status === "SUCCESS").length,
-            "Đơn đã hoàn tiền": orders.filter((o) => o.status === "REFUNDED").length,
           }}
         />
         <Button to={"transactions?machineId=" + m.id}>Xem giao dịch của máy</Button>

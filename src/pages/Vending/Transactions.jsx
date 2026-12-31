@@ -8,14 +8,12 @@ import {
   Button,
   Entity,
   Filters,
-  Form,
   Modal,
   Facts,
   Missing,
 } from "../../components/Vending/common";
 import {
   useDb,
-  api,
   byId,
   date,
   money,
@@ -59,29 +57,22 @@ function orderFields(db, o) {
   };
 }
 function OrderDetails({ o }) {
-  const db = useDb(),
-    id = o.id,
-    refund = db.refunds.find((r) => r.orderId === id);
+  const db = useDb();
   return (
     <div className="space-y-4">
       {" "}
       <Panel>
-        <Facts data={{ "Mã đơn": id, ...orderFields(db, o) }} />
+        <Facts data={{ "Mã đơn": o.id, ...orderFields(db, o) }} />
       </Panel>
       <Panel title="Tiến trình giao dịch">
         <ol className="ml-3 list-disc space-y-4 marker:text-blue-500">
           <li>Tạo đơn · {date(o.createdAt)}</li>
           <li>
-            Thanh toán {o.paymentStatus === "FAILED" ? "thất bại" : "thành công"} · {date(o.createdAt)}
+            Thanh toán {o.paymentStatus === "PAID" ? "thành công" : status[o.paymentStatus]?.toLowerCase()} · {date(o.createdAt)}
           </li>
           {o.dispenseStatus !== "NOT_ATTEMPTED" && (
             <li>
               {orderFields(db, o)["Xuất hàng"]} · {date(o.createdAt)}
-            </li>
-          )}
-          {refund && (
-            <li>
-              Hoàn {money(refund.amount)} · {refund.reason} · {date(refund.createdAt)}
             </li>
           )}
         </ol>
@@ -159,7 +150,7 @@ export function Transactions() {
       ),
     );
   return (
-    <Page title="Giao dịch" description="Tra cứu đơn mua, kết quả thanh toán, xuất hàng và hoàn tiền.">
+    <Page title="Giao dịch" description="Tra cứu đơn mua, kết quả thanh toán và xuất hàng.">
       <Panel>
         <Filters
           filter={filter}
@@ -172,7 +163,7 @@ export function Transactions() {
             [
               "status",
               "Trạng thái",
-              { SUCCESS: status.SUCCESS, REFUNDED: status.REFUNDED, FAILED: status.FAILED },
+              { SUCCESS: status.SUCCESS, FAILED: status.FAILED },
             ],
           ]}
         />
@@ -190,37 +181,14 @@ export function Transaction() {
   const { id } = useParams(),
     db = useDb(),
     o = byId(db.orders, id);
-  const [show, set] = useState(false),
-    close = () => set(false);
   if (!o) return <Missing />;
   return (
     <Page
       title={"Đơn " + id}
       description={byId(db.machines, o.machineId)?.name + " · " + date(o.createdAt)}
-      actions={
-        <>
-          <Button to="transactions">Về giao dịch</Button>
-          {o.status === "SUCCESS" && (
-            <Button danger onClick={() => set(true)}>
-              Hoàn tiền
-            </Button>
-          )}
-        </>
-      }
+      actions={<Button to="transactions">Về giao dịch</Button>}
     >
       <OrderDetails o={o} />
-      {show && (
-        <Modal title="Hoàn tiền toàn phần" close={close}>
-          <Form
-            fields={[["reason", "Lý do hoàn tiền", "textarea"]]}
-            submit="Xác nhận hoàn tiền"
-            save={(x) => api.refund(id, x.reason)}
-            close={close}
-          >
-            Khoản hoàn {money(o.total)} được ghi vào lịch sử giao dịch. Tồn kho giữ nguyên vì khách đã nhận hàng.
-          </Form>
-        </Modal>
-      )}
     </Page>
   );
 }

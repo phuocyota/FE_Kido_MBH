@@ -6,7 +6,7 @@ import { Dashboard, Reports } from "./Analytics";
 import { Catalog } from "./Catalog";
 import { Inventory, History, Restock } from "./Inventory";
 import { Transactions, Transaction } from "./Transactions";
-import { Alerts, Maintenance, Advertising, Settings } from "./Operations";
+import { Alerts, Maintenance, Advertising } from "./Operations";
 
 export default function Vending() {
   const { pathname } = useLocation();
@@ -47,7 +47,6 @@ export default function Vending() {
       <Route path="alerts" element={<Alerts />} />
       <Route path="maintenance" element={<Maintenance />} />
       <Route path="advertising" element={<Advertising />} />
-      <Route path="settings" element={<Settings />} />
       <Route path="*" element={redirect} />
     </Routes>
   );

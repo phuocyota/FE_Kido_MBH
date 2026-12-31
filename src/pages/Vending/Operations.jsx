@@ -193,38 +193,6 @@ export function Maintenance() {
     </Page>
   );
 }
-export function Settings() {
-  const db = useDb(),
-    [revision, refresh] = useState(0);
-  return (
-    <Page title="Cài đặt" description="Tùy chỉnh tên ứng dụng và quy tắc mặc định cho dữ liệu mô phỏng.">
-      <Panel title="Cấu hình chung">
-        <Form
-          key={revision}
-          initial={db.settings}
-          fields={[
-            ["name", "Tên hiển thị"],
-            ["threshold", "Ngưỡng tồn mặc định cho ô mới", "number", { min: 0 }],
-          ]}
-          save={api.settings}
-          submit="Lưu cài đặt"
-        />
-      </Panel>
-      <Panel title="Khôi phục dữ liệu demo">
-        <p>Thay toàn bộ dữ liệu và cấu hình hiện tại bằng bộ dữ liệu mẫu mới.</p>
-        <Button
-          danger
-          onClick={() =>
-            confirm("Xóa mọi thay đổi của Máy bán hàng trong trình duyệt này?") &&
-            run(api.reset, () => refresh(revision + 1))
-          }
-        >
-          Đặt lại dữ liệu
-        </Button>
-      </Panel>
-    </Page>
-  );
-}
 export function AdImage({ url }) {
   const [failed, set] = useState(false);
   return !url ? (

@@ -404,7 +404,7 @@ export function Simulator() {
               [
                 "scenario",
                 "Kịch bản",
-                { SUCCESS: "Thành công", FAILED: "Thanh toán thất bại", ERROR: "Đã thanh toán, lỗi xuất hàng" },
+                { SUCCESS: "Thành công", FAILED: "Thanh toán thất bại", ERROR: "Lỗi xuất hàng" },
               ],
             ]}
             save={async (x) => {
@@ -448,7 +448,7 @@ export function Simulator() {
                 {
                   {
                     SUCCESS: "Đã xuất hàng thành công",
-                    REFUNDED: "Xuất hàng lỗi. Đã hoàn tiền.",
+                    REFUNDED: "Lỗi xuất hàng. Đơn đã hủy.",
                     FAILED: "Thanh toán thất bại",
                   }[byId(db.orders, order)?.status]
                 }

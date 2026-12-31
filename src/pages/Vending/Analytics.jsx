@@ -16,7 +16,6 @@ import {
   options,
   locations,
   machineOptions,
-  topMethods,
   useFilters,
   range,
   inventory,
@@ -44,13 +43,11 @@ const groups = ["Theo ngày", "Theo máy", "Theo SKU", "Theo phương thức"];
 function aggregate(db, orders, group) {
   const totals = new Map();
   for (const o of orders) {
-    if (o.dispenseStatus !== "SUCCESS") continue;
+    if (o.status !== "SUCCESS" || o.dispenseStatus !== "SUCCESS") continue;
     const name = [day(o.createdAt), byId(db.machines, o.machineId)?.code, o.sku, PAYMENT_METHODS[o.method]][group];
-    const x = totals.get(name) || { name, quantity: 0, gross: 0, refunded: 0, net: 0 };
+    const x = totals.get(name) || { name, quantity: 0, net: 0 };
     x.quantity += o.quantity;
-    x.gross += o.total;
-    if (o.status === "REFUNDED") x.refunded += o.total;
-    x.net = x.gross - x.refunded;
+    x.net += o.total;
     totals.set(name, x);
   }
   return [...totals.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -183,7 +180,7 @@ export function Dashboard() {
           ),
         ),
       ),
-      "Doanh thu thuần sau hoàn tiền",
+      "Doanh thu từ đơn thành công",
     ],
     [
       ShoppingCart,
@@ -307,7 +304,7 @@ export function Dashboard() {
     </Page>
   );
 }
-const tabs = ["Doanh thu", "Tồn kho", "Nạp tiền", "Hoàn tiền"];
+const tabs = ["Doanh thu", "Tồn kho"];
 function Report({ tab }) {
   const db = useDb(),
     filter = useFilters(tab === 1 ? {} : { from: today(29), to: today() }),
@@ -317,14 +314,8 @@ function Report({ tab }) {
   const fields =
     tab === 1
       ? [machine, product]
-      : tab === 2
-      ? [
-          ...range,
-          ["method", "Phương thức nạp", topMethods],
-          ["cardId", "Thẻ nội bộ", options(db.cards, (c) => c.code)],
-        ]
       : [...range, machine, ["method", "Phương thức", PAYMENT_METHODS], product];
-  let rows, columns, total;
+  let rows, columns;
   if (tab === 0) {
     rows = aggregate(
       db,
@@ -334,11 +325,9 @@ function Report({ tab }) {
     columns = {
       [groups[group]]: "name",
       "Đã xuất": "quantity",
-      "Doanh số gộp": "gross",
-      "Đã hoàn": "refunded",
       "Doanh thu thuần": "net",
     };
-  } else if (tab === 1) {
+  } else {
     rows = inventory(db, filter.values.machineId)
       .filter((p) => !filter.values.productId || p.id === filter.values.productId)
       .map((p) => ({
@@ -355,57 +344,9 @@ function Report({ tab }) {
       "Tồn tại máy": "inMachines",
       "Tổng tồn": "all",
     };
-  } else if (tab === 2) {
-    rows = db.walletTransactions
-      .filter((t) => t.type === "TOP_UP" && filter.matches(t))
-      .map((t) => ({
-        ...t,
-        code: byId(db.cards, t.cardId)?.code,
-        method: topMethods[t.method],
-        time: date(t.createdAt),
-      }));
-    columns = {
-      "Mã giao dịch": "id",
-      "Mã thẻ": "code",
-      "Số tiền": "amount",
-      Trước: "before",
-      Sau: "after",
-      "Phương thức": "method",
-      "Thao tác bởi": "operator",
-      "Ghi chú": "note",
-      "Thời gian": "time",
-    };
-    total = "Tổng nạp";
-  } else {
-    rows = db.refunds
-      .map((r) => ({ ...byId(db.orders, r.orderId), ...r, time: date(r.createdAt) }))
-      .filter((r) => filter.matches(r))
-      .map((r) => ({ ...r, method: PAYMENT_METHODS[r.method] }));
-    columns = {
-      "Mã hoàn": "id",
-      "Mã đơn": "orderId",
-      "Phương thức": "method",
-      "Số tiền": "amount",
-      "Lý do": "reason",
-      "Ngày hoàn": "time",
-    };
-    total = "Tổng theo ngày hoàn";
   }
   const display = Object.fromEntries(
-    Object.entries(columns).map(([label, k]) => [
-      label,
-      ["gross", "refunded", "net", "amount", "before", "after"].includes(k)
-        ? (x) => money(x[k])
-        : k === "orderId"
-        ? (x) => (
-            <Button small to={"transactions/" + x.orderId}>
-              {x.orderId}
-            </Button>
-          )
-        : k === "code"
-        ? (x) => <Entity kind="cards" id={x.cardId} />
-        : k,
-    ]),
+    Object.entries(columns).map(([label, k]) => [label, k === "net" ? (x) => money(x[k]) : k]),
   );
   return (
     <>
@@ -423,14 +364,8 @@ function Report({ tab }) {
         <>
           <Tabs items={groups} value={group} onChange={set} />
           <b>Doanh thu thuần {groups[group].toLowerCase()}</b>
-          <p className="text-xs text-slate-500">Hoàn tiền được tính vào ngày bán của đơn đã xuất hàng.</p>
           <Chart data={rows} />
         </>
-      )}
-      {total && (
-        <h3 className="font-bold">
-          {total} · {money(sum(rows, "amount"))}
-        </h3>
       )}
       <Table key={JSON.stringify(filter.values) + group} rows={rows} columns={display} />
     </>
@@ -439,7 +374,7 @@ function Report({ tab }) {
 export function Reports() {
   const [tab, set] = useState(0);
   return (
-    <Page title="Báo cáo" description="Phân tích doanh thu, tồn kho, nạp tiền và hoàn tiền.">
+    <Page title="Báo cáo" description="Phân tích doanh thu và tồn kho.">
       <Panel>
         <Tabs items={tabs} value={tab} onChange={set} />
         <Report key={tab} tab={tab} />

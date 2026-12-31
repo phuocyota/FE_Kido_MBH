@@ -26,6 +26,7 @@ import BoardingOrder from "./pages/BoardingOrder/BoardingOrder";
 import BoardingOrderDemo from "./pages/BoardingOrder/BoardingOrderDemo";
 import ReportEmployee from "./pages/reports/ReportEmployee";
 import ReportBoarding from "./pages/reports/ReportBoarding";
+import ReportCashier from "./pages/reports/ReportCashier";
 import WarehouseOverview from "./pages/Stock/WarehouseOverview";
 import WarehouseInventory from "./pages/Stock/WarehouseInventory";
 import WarehouseTrace from "./pages/Stock/WarehouseTrace";
@@ -97,6 +98,7 @@ const App = () => {
                   <Route path="/report-end-day" element={<ReportEndDay />} />
                   <Route path="/report-product" element={<ReportProduct />} />
                   <Route path="/report-boarding" element={<ReportBoarding />} />
+                  <Route path="/report-cashier" element={<ReportCashier />} />
                   <Route path="/employees" element={<ListEmployee />} />
                   <Route path="/time-sheet" element={<TimeSheet />} />
                   <Route path="/time-keeping" element={<TimeKeeping />} />

@@ -29,6 +29,9 @@ function snapshot() {
       cache = null;
     }
     if (!cache?.machines) cache = seed();
+    for (const a of cache.alerts || []) {
+      if (a.type === "dispense") a.message = a.message.replace(" Giao dịch đã được hoàn tiền.", "");
+    }
   }
   return cache;
 }

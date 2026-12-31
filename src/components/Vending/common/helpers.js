@@ -27,7 +27,7 @@ export const status = {
   REPLACED: "Đã thay thế",
   SUCCESS: "Thành công",
   FAILED: "Thất bại",
-  REFUNDED: "Đã hoàn tiền",
+  REFUNDED: "Đã hủy",
   PAID: "Đã thanh toán",
   NOT_ATTEMPTED: "Chưa xuất hàng",
   OPEN: "Chưa xử lý",

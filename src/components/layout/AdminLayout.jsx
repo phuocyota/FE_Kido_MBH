@@ -70,7 +70,6 @@ const menu = [
       { name: "Cảnh báo", path: "/vending/alerts" },
       { name: "Bảo trì", path: "/vending/maintenance" },
       { name: "Quảng cáo", path: "/vending/advertising" },
-      { name: "Cài đặt", path: "/vending/settings" },
     ],
   },
   { name: "Bán trú", path: "/boarding-orders", icon: UtensilsCrossed },
@@ -92,6 +91,7 @@ const menu = [
       { name: "Hàng hóa", path: "/report-product" },
       { name: "Nhân viên", path: "/report-employee" },
       { name: "Bán trú", path: "/report-boarding" },
+      { name: "Thu ngân theo ngày", path: "/report-cashier" },
     ],
   },
 ];

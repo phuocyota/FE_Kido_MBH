@@ -193,7 +193,7 @@ export function purchase(
   if (dispensed) move(db, { type: "SALE", machineId, slotCode, quantity: 1, note: "Bán hàng " + o.id }, time);
   else if (paid) {
     refund(db, o, "Lỗi xuất hàng", time);
-    alert(db, m, "dispense", "Lỗi xuất hàng tại ô " + slotCode + ". Giao dịch đã được hoàn tiền.", slotCode, time);
+    alert(db, m, "dispense", "Lỗi xuất hàng tại ô " + slotCode + ".", slotCode, time);
   }
   return o;
 }
