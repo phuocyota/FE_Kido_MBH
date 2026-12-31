@@ -29,12 +29,12 @@ export function Page({ title, description, actions, children }) {
 export function Entity({ kind, id, children }) {
   const db = useDb(),
     item = byId(db[kind === "transactions" ? "orders" : kind], id);
-  return item ? (
+  if (!item) return "—";
+  if (kind !== "transactions") return children || item.code;
+  return (
     <Button small to={kind + "/" + id}>
       {children || item.code}
     </Button>
-  ) : (
-    "—"
   );
 }
 export function Tag({ value, children }) {

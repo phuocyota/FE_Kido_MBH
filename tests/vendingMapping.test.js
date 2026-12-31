@@ -26,6 +26,12 @@ test("machine secret is passed verbatim on create and omitted on edit", () => {
   assert.deepEqual(machineBody(form, { name: "Old" }), { name: "New" });
 });
 
+test("machine code is omitted on create and editable on PATCH", () => {
+  const form = { code: "VM002" };
+  assert.equal(Object.hasOwn(machineBody(form, null), "code"), false);
+  assert.deepEqual(machineBody(form, { code: "VM001" }), form);
+});
+
 test("PATCH includes changed fields and explicit clears only", () => {
   const original = { id: "m", code: "VM", name: "A", location: "B", shelves: [] };
   assert.deepEqual(machineBody({ ...original, name: " C ", location: "" }, original), {

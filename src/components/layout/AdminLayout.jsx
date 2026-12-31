@@ -61,7 +61,16 @@ const menu = [
     name: "Máy bán hàng",
     icon: Refrigerator,
     children: [
+      { name: "Tổng quan", path: "/vending", exact: true },
       { name: "Danh sách máy", path: "/vending/machines", match: ["/vending/machines/"] },
+      { name: "Sản phẩm", path: "/vending/products", match: ["/vending/products/categories"] },
+      { name: "Kho hàng", path: "/vending/inventory", match: ["/vending/inventory/restock", "/vending/inventory/history"] },
+      { name: "Giao dịch", path: "/vending/transactions", match: ["/vending/transactions/"] },
+      { name: "Báo cáo", path: "/vending/reports" },
+      { name: "Cảnh báo", path: "/vending/alerts" },
+      { name: "Bảo trì", path: "/vending/maintenance" },
+      { name: "Quảng cáo", path: "/vending/advertising" },
+      { name: "Cài đặt", path: "/vending/settings" },
     ],
   },
   { name: "Bán trú", path: "/boarding-orders", icon: UtensilsCrossed },
@@ -108,8 +117,14 @@ function isItemActive(pathname, item) {
 
 function getTrail(pathname) {
   const [, section, resource, id, action] = pathname.split("/");
-  if (section === "vending" && resource === "machines" && id) {
-    return ["Máy bán hàng", id === "new" ? "Thêm máy" : action === "edit" ? "Chỉnh sửa máy" : "Chi tiết máy"];
+  if (section === "vending" && id) {
+    const title = {
+      machines: id === "new" ? "Thêm máy" : action === "edit" ? "Chỉnh sửa máy" : "Chi tiết máy",
+      products: "Danh mục sản phẩm",
+      inventory: id === "history" ? "Lịch sử kho" : "Thao tác tồn kho",
+      transactions: "Chi tiết giao dịch",
+    }[resource];
+    if (title) return ["Máy bán hàng", title];
   }
   for (const item of menu) {
     if (item.children) {

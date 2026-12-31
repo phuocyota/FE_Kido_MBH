@@ -1,6 +1,7 @@
 export function machineBody(form, original) {
   const body = {};
   for (const key of ["code", "name", "branchId", "location", "serialNumber", "model", "status"]) {
+    if (!original && key === "code") continue;
     const value = form[key]?.trim() || null;
     if (!original || value !== (original[key] ?? null)) body[key] = value;
   }

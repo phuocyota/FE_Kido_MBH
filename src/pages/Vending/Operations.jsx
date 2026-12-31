@@ -64,11 +64,7 @@ export function AlertsTable({ rows }) {
                 <Button small to={"inventory/restock?machineId=" + a.machineId + "&slotCode=" + a.slotCode}>
                   Tiếp hàng
                 </Button>
-              ) : a.type === "offline" && byId(db.machines, a.machineId).status === "OFFLINE" ? (
-                <Button small to={"machines/" + a.machineId + "?tab=7"}>
-                  Kiểm tra kết nối
-                </Button>
-              ) : (
+              ) : a.type === "offline" && byId(db.machines, a.machineId).status === "OFFLINE" ? null : (
                 <Button
                   small
                   onClick={() => confirm("Đóng cảnh báo đã xử lý?") && run(() => api.alert(a.id, "RESOLVED"))}
@@ -253,8 +249,7 @@ export function Advertising() {
   return (
     <Page
       title="Quảng cáo"
-      description="Cấu hình ảnh cho từng máy và xem cách ảnh hiển thị trên màn hình mua hàng mô phỏng."
-      actions={m && <Button to={"machines/" + id + "/simulator"}>Xem màn hình máy</Button>}
+      description="Cấu hình và xem trước ảnh quảng cáo cho từng máy."
     >
       <Panel>
         <Input label="Máy bán hàng" value={id} type={machineOptions(db)} onChange={set} />

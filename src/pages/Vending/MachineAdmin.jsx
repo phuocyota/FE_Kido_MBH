@@ -200,20 +200,16 @@ function Fields({ options, machine, branchId }) {
     event.preventDefault();
     run(async () => {
       const saved = machine ? await api.update(machine.id, body) : await api.create(body);
-      toast.success("Đã lưu máy");
+      toast.success(machine ? "Đã lưu máy" : `Đã thêm máy ${saved.code}`);
       navigate("/vending/machines/" + saved.id, { replace: true });
     });
   }
   return (
     <form onSubmit={submit}>
       <fieldset disabled={pending} className="grid min-w-0 gap-4 md:grid-cols-2">
-        <Input label="Mã máy" maxLength={50} pattern=".*\S.*" {...field("code")} />
-        <Input label="Tên máy" maxLength={255} pattern=".*\S.*" {...field("name")} />
-        <Input label="Chi nhánh" type={options} disabled={!!branchId} {...field("branchId")} />
-        <Input label="Trạng thái" type={statuses} {...field("status")} />
-        <Input label="Địa điểm" optional {...field("location")} />
-        <Input label="Model" optional {...field("model")} />
-        {!machine && (
+        {machine ? (
+          <Input label="Mã máy" maxLength={50} pattern=".*\S.*" {...field("code")} />
+        ) : (
           <div className="min-w-0 space-y-2 md:col-span-2">
             <div className="grid items-end gap-2 md:grid-cols-[1fr_auto]">
               <Input
@@ -231,10 +227,15 @@ function Fields({ options, machine, branchId }) {
               </div>
             </div>
             <p className="text-xs text-slate-500">
-              Sao chép khóa để nhập vào máy bán hàng. Sau khi lưu sẽ không xem lại được.
+              Sao chép khóa để nhập vào máy bán hàng. Sau khi lưu sẽ không xem lại được. Mã máy được tự sinh sau khi lưu.
             </p>
           </div>
         )}
+        <Input label="Tên máy" maxLength={255} pattern=".*\S.*" {...field("name")} />
+        <Input label="Chi nhánh" type={options} disabled={!!branchId} {...field("branchId")} />
+        <Input label="Trạng thái" type={statuses} {...field("status")} />
+        <Input label="Địa điểm" optional {...field("location")} />
+        <Input label="Model" optional {...field("model")} />
         <Input label="Serial" optional {...field("serialNumber")} />
         <div className="flex items-end justify-end gap-2">
           <Button to={machine ? "machines/" + machine.id : "machines"}>Hủy</Button>
